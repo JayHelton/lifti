@@ -1,26 +1,55 @@
 export const DEFAULT_EXERCISES = [
+  "Back Squat",
   "Bench Press",
+  "Bench Press Back-Off",
+  "Paused Bench Press",
   "Squat",
+  "Back Squat Back-Off",
   "Deadlift",
+  "Conventional Deadlift",
+  "Sumo Deadlift",
+  "Optional Back-Off Deadlift",
   "Press",
+  "Strict Press",
   "Overhead Press",
   "Barbell Row",
   "DB Row",
   "Pullups",
+  "Pull-Ups",
   "Pull-Ups or Assisted Pull-Ups",
   "Chin-Ups or Neutral-Grip Pull-Ups",
+  "Wide-Grip Lat Pulldowns",
+  "Romanian Deadlift",
   "Leg Curl",
+  "Hamstring Curls",
   "Romanian Deadlift or Leg Curl",
+  "Leg Press or Narrow-Stance Squat",
   "Cable Fly",
   "Incline Dumbbell Press",
+  "Flat DB Flyes or Pec Deck",
   "Lateral Raises",
+  "Dumbbell Side Raises",
   "Triceps Pressdowns",
+  "Triceps Pushdowns",
+  "Weighted Dips",
+  "Skull Crushers",
+  "Triceps Extensions",
   "Dumbbell Curls",
   "Face Pulls or Rear Delt Flyes",
+  "Face Pulls",
   "Lat Pulldown",
+  "Barbell Curls",
+  "Barbell Shrugs",
   "Hammer Curl",
   "Hammer Curls",
+  "Dumbbell Hammer Curls",
   "Calf Raises",
+  "Weighted Lunges",
+  "Glute Ham Raises",
+  "Good Mornings",
+  "Barbell Hip Extensions / Hip Thrusts",
+  "Single-Leg RDLs",
+  "Plank or Weighted Abs",
   "Abs",
   "Core",
   "Rehab Work",
@@ -49,6 +78,13 @@ export const DEFAULT_SETTINGS = {
     "Barbell Row": 95,
     "Overhead Press": 75,
     Deadlift: 185
+  },
+  powerlifting: {
+    "Back Squat": 315,
+    "Bench Press": 225,
+    "Strict Press": 135,
+    "Conventional Deadlift": 365,
+    "Sumo Deadlift": 315
   }
 };
 
@@ -103,6 +139,10 @@ function mergeSettings(options = {}) {
     strongLifts: {
       ...DEFAULT_SETTINGS.strongLifts,
       ...(options.strongLifts || {})
+    },
+    powerlifting: {
+      ...DEFAULT_SETTINGS.powerlifting,
+      ...(options.powerlifting || {})
     }
   };
 }
@@ -257,6 +297,155 @@ export function generateStrongLiftsTemplates(options = {}) {
     template("template-day-6", 6, "Cardio / Rehab / Core", clone(cardioRehabCore), meta),
     template("template-day-7", 7, "Rest", [], meta)
   ];
+}
+
+const POWERLIFTING_PROGRAM = "6-Day Powerlifting";
+
+const POWERLIFTING_WEEKS = {
+  1: "Listed percentages",
+  2: "Add 5 lb upper body / 10 lb lower body",
+  3: "Push top sets harder, leaving 1-2 reps in reserve",
+  4: "Deload"
+};
+
+const POWERLIFTING_DAYS = [
+  {
+    name: "Squat Volume + Bench Volume",
+    exercises: [
+      { name: "Back Squat", sets: 3, reps: 6, percent: 0.7, loadType: "lower" },
+      { name: "Bench Press", sets: 4, reps: 5, percent: 0.75, loadType: "upper" },
+      { name: "Paused Bench Press", maxKey: "Bench Press", sets: 2, reps: 6, percent: 0.7, loadType: "upper" },
+      { name: "Romanian Deadlift", sets: 2, reps: 10 },
+      { name: "Leg Press or Narrow-Stance Squat", sets: 2, reps: 15 },
+      { name: "Triceps Pushdowns", sets: 2, reps: 15 },
+      { name: "Abs", sets: 3, reps: 20 }
+    ]
+  },
+  {
+    name: "Bench Intensity + Chest/Triceps",
+    exercises: [
+      { name: "Back Squat", sets: 3, reps: 6, percent: 0.7, loadType: "lower" },
+      { name: "Bench Press", sets: 3, reps: 3, percent: 0.85, loadType: "upper" },
+      { name: "Bench Press Back-Off", maxKey: "Bench Press", sets: 2, reps: 12, percent: 0.75, loadType: "upper" },
+      { name: "Flat DB Flyes or Pec Deck", sets: 2, reps: 15 },
+      { name: "Weighted Dips", sets: 2, reps: 12 },
+      { name: "Skull Crushers", sets: 2, reps: 12 },
+      { name: "Triceps Extensions", sets: 2, reps: 15 }
+    ]
+  },
+  {
+    name: "Squat/Bench Heavy Practice + Lower Accessories",
+    exercises: [
+      { name: "Back Squat", sets: 3, reps: 5, percent: 0.75, loadType: "lower" },
+      { name: "Bench Press", sets: 3, reps: 2, percent: 0.9, loadType: "upper" },
+      { name: "Back Squat Back-Off", maxKey: "Back Squat", sets: 3, reps: 10, percent: 0.65, loadType: "lower" },
+      { name: "Sumo Deadlift", sets: 2, reps: 15 },
+      { name: "Weighted Lunges", sets: 3, reps: 10 },
+      { name: "Hamstring Curls", sets: 2, reps: 10 },
+      { name: "Glute Ham Raises", sets: 2, reps: 15 }
+    ]
+  },
+  {
+    name: "Pull Day / Upper Back",
+    exercises: [
+      { name: "Pull-Ups", sets: 3, reps: 12 },
+      { name: "Wide-Grip Lat Pulldowns", sets: 3, reps: 15 },
+      { name: "Barbell Row", sets: 2, reps: 15 },
+      { name: "Dumbbell Side Raises", sets: 2, reps: 15 },
+      { name: "Barbell Curls", sets: 2, reps: 12 },
+      { name: "Barbell Shrugs", sets: 2, reps: 15 },
+      { name: "Face Pulls", sets: 2, reps: 20 }
+    ]
+  },
+  {
+    name: "Squat Intensity + Posterior Chain",
+    exercises: [
+      { name: "Back Squat", sets: 3, reps: 4, percent: 0.8, loadType: "lower" },
+      { name: "Strict Press", sets: 3, reps: 5, fixedWeight: true, loadType: "upper" },
+      { name: "Glute Ham Raises", sets: 2, reps: 15 },
+      { name: "Good Mornings", sets: 2, reps: 15 },
+      { name: "Barbell Hip Extensions / Hip Thrusts", sets: 2, reps: 10 },
+      { name: "Single-Leg RDLs", sets: 2, reps: 15 },
+      { name: "Plank or Weighted Abs", sets: 3, reps: 0 }
+    ]
+  },
+  {
+    name: "Heavy Squat + Deadlift Singles",
+    exercises: [
+      { name: "Back Squat", sets: 4, reps: 3, percent: 0.85, loadType: "lower" },
+      { name: "Conventional Deadlift", sets: 2, reps: 1, percent: 0.9, loadType: "lower" },
+      { name: "Sumo Deadlift", sets: 2, reps: 1, percent: 0.85, loadType: "lower" },
+      { name: "Hamstring Curls", sets: 2, reps: 10 },
+      { name: "Barbell Curls", sets: 2, reps: 12 },
+      { name: "Dumbbell Hammer Curls", sets: 2, reps: 12 },
+      { name: "Optional Back-Off Deadlift", maxKey: "Conventional Deadlift", sets: 2, reps: 5, percent: 0.7, loadType: "lower" }
+    ]
+  }
+];
+
+function powerliftingMaxes(settings) {
+  const p = settings.powerlifting || {};
+  return {
+    "Back Squat": Number(p["Back Squat"] ?? p.Squat ?? settings.trainingMaxes.Squat) || 0,
+    "Bench Press": Number(p["Bench Press"] ?? settings.trainingMaxes["Bench Press"]) || 0,
+    "Strict Press": Number(p["Strict Press"] ?? p.Press ?? settings.trainingMaxes.Press) || 0,
+    "Conventional Deadlift": Number(p["Conventional Deadlift"] ?? p.Deadlift ?? settings.trainingMaxes.Deadlift) || 0,
+    "Sumo Deadlift": Number(p["Sumo Deadlift"] ?? p.Deadlift ?? settings.trainingMaxes.Deadlift) || 0
+  };
+}
+
+function powerliftingSetCount(exercise, week) {
+  if (week !== 4 || exercise.percent) return exercise.sets;
+  return Math.max(1, Math.ceil(Number(exercise.sets || 1) / 2));
+}
+
+function powerliftingTargetWeight(exercise, week, settings, maxes) {
+  const max = maxes[exercise.maxKey || exercise.name] || 0;
+  if (!exercise.percent && !exercise.fixedWeight) return 0;
+  const deloadFactor = week === 4 ? 0.75 : 1;
+  const weeklyAdd = (week === 2 || week === 3) ? (exercise.loadType === "upper" ? 5 : 10) : 0;
+  const baseWeight = exercise.percent ? max * exercise.percent : max;
+  return roundWeight((baseWeight * deloadFactor) + weeklyAdd, settings.increment);
+}
+
+function powerliftingExercise(exercise, week, settings, maxes) {
+  const sets = powerliftingSetCount(exercise, week);
+  const targetWeight = powerliftingTargetWeight(exercise, week, settings, maxes);
+  return {
+    name: exercise.name,
+    sets: Array.from({ length: sets }, (_, index) => makeSet(
+      targetWeight,
+      exercise.reps,
+      week === 3 && Boolean(exercise.percent) && index === sets - 1
+    ))
+  };
+}
+
+export function generatePowerliftingTemplates(options = {}) {
+  const settings = mergeSettings(options);
+  const maxes = powerliftingMaxes(settings);
+  const templates = [];
+
+  [1, 2, 3, 4].forEach((week) => {
+    POWERLIFTING_DAYS.forEach((day, dayIndex) => {
+      const programDay = dayIndex + 1;
+      templates.push(template(
+        `powerlifting-week-${week}-day-${programDay}`,
+        ((week - 1) * POWERLIFTING_DAYS.length) + programDay,
+        `W${week}D${programDay} - ${day.name}`,
+        day.exercises.map((exercise) => powerliftingExercise(exercise, week, settings, maxes)),
+        {
+          program: POWERLIFTING_PROGRAM,
+          week,
+          programDay,
+          weekNote: POWERLIFTING_WEEKS[week],
+          schedule: "4 weeks, 6 lifting days per week"
+        }
+      ));
+    });
+  });
+
+  return templates;
 }
 
 export function progress531TrainingMaxes(trainingMaxes) {

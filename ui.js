@@ -133,6 +133,7 @@ function handleSubmit(event) {
     actions.apply531(data);
   }
   if (action === "apply-stronglifts") actions.applyStrongLifts(data);
+  if (action === "apply-powerlifting") actions.applyPowerlifting(data);
 }
 
 function handleChange(event) {
@@ -246,12 +247,22 @@ function renderWorkoutView(state, template) {
 
 function renderDaySelector(state) {
   return `<div class="day-strip" aria-label="Workout day selector">
-    ${Array.from({ length: 7 }, (_, index) => {
-      const day = index + 1;
+    ${state.templates.map((template) => {
+      const day = Number(template.day);
       const active = Number(state.selectedDay) === day ? " active" : "";
-      return `<button class="day-pill${active}" type="button" data-action="select-day" data-day="${day}">Day ${day}</button>`;
+      return `<button class="day-pill${active}" type="button" data-action="select-day" data-day="${escapeAttr(day)}" title="${escapeAttr(template.name)}">
+        <span class="day-label">${escapeHtml(templateDayLabel(template))}</span>
+        <span class="day-name">${escapeHtml(template.name)}</span>
+      </button>`;
     }).join("")}
   </div>`;
+}
+
+function templateDayLabel(template) {
+  if (template?.programMeta?.week && template?.programMeta?.programDay) {
+    return `W${template.programMeta.week}D${template.programMeta.programDay}`;
+  }
+  return `Day ${template?.day || ""}`;
 }
 
 function renderWorkoutDashboard(state, template) {
@@ -259,6 +270,8 @@ function renderWorkoutDashboard(state, template) {
   const program = template?.programMeta?.program || state.settings.program || "Custom";
   const cycle = template?.programMeta?.cycle || state.settings.cycle;
   const week = template?.programMeta?.week || state.settings.week;
+  const programDay = template?.programMeta?.programDay;
+  const weekNote = template?.programMeta?.weekNote;
   const selectedActive = active && active.templateId === template?.id;
   const buttonText = active ? (selectedActive ? "Resume Workout" : "Active Workout Running") : "Start Workout";
   const buttonAction = selectedActive ? "resume-session" : "start-session";
@@ -267,10 +280,12 @@ function renderWorkoutDashboard(state, template) {
     <div>
       <div class="template-title">${escapeHtml(template?.name || "No template")}</div>
       <div class="meta-row">
-        <span>Day ${escapeHtml(state.selectedDay)}</span>
+        <span>${escapeHtml(templateDayLabel(template))}</span>
         <span>${escapeHtml(program)}</span>
         ${cycle ? `<span>Cycle ${escapeHtml(cycle)}</span>` : ""}
         ${week ? `<span>Week ${escapeHtml(week)}</span>` : ""}
+        ${programDay ? `<span>Day ${escapeHtml(programDay)}</span>` : ""}
+        ${weekNote ? `<span>${escapeHtml(weekNote)}</span>` : ""}
       </div>
     </div>
     <div class="button-row">
@@ -385,7 +400,7 @@ function renderTemplateEditor(state, template) {
     <summary>
       <div>
         <div class="section-kicker">Template</div>
-        <div class="row-title">Day ${escapeHtml(template.day)}</div>
+        <div class="row-title">${escapeHtml(templateDayLabel(template))}</div>
       </div>
       <span class="chevron">Open</span>
     </summary>
@@ -690,6 +705,7 @@ function renderPrograms(state) {
   const s = state.settings;
   const tm = s.trainingMaxes || {};
   const sl = s.strongLifts || {};
+  const pl = s.powerlifting || {};
   return `<details class="details-panel">
     <summary>
       <div>
@@ -726,6 +742,21 @@ function renderPrograms(state) {
           <label class="field"><span class="field-label">Deadlift</span><input class="input" name="deadlift" type="number" value="${escapeAttr(sl.Deadlift || 0)}"></label>
         </div>
         <button class="btn blue" type="submit">Generate</button>
+      </form>
+      <form class="card stack" data-action="apply-powerlifting">
+        <div>
+          <div class="row-title">6-Day Powerlifting</div>
+          <div class="row-subtitle">Generates 24 unique workouts: 4 weeks x 6 days.</div>
+        </div>
+        <label class="field"><span class="field-label">Increment</span><input class="input" name="increment" type="number" value="${escapeAttr(s.increment || 5)}"></label>
+        <div class="tm-grid">
+          <label class="field"><span class="field-label">Back Squat Max</span><input class="input" name="squat" type="number" value="${escapeAttr(pl["Back Squat"] || tm.Squat || 0)}"></label>
+          <label class="field"><span class="field-label">Bench Max</span><input class="input" name="bench" type="number" value="${escapeAttr(pl["Bench Press"] || tm["Bench Press"] || 0)}"></label>
+          <label class="field"><span class="field-label">Strict Press Weight</span><input class="input" name="press" type="number" value="${escapeAttr(pl["Strict Press"] || tm.Press || 0)}"></label>
+          <label class="field"><span class="field-label">Conventional Deadlift Max</span><input class="input" name="conventionalDeadlift" type="number" value="${escapeAttr(pl["Conventional Deadlift"] || tm.Deadlift || 0)}"></label>
+          <label class="field"><span class="field-label">Sumo Deadlift Max</span><input class="input" name="sumoDeadlift" type="number" value="${escapeAttr(pl["Sumo Deadlift"] || tm.Deadlift || 0)}"></label>
+        </div>
+        <button class="btn primary" type="submit">Generate 4 Weeks</button>
       </form>
     </div>
   </details>`;
