@@ -15,6 +15,7 @@ import {
   defaultSeedData,
   detectPRs,
   generate531Templates,
+  generatePowerliftingTemplates,
   generateStrongLiftsTemplates
 } from "./programs.js";
 import { initUI, render } from "./ui.js";
@@ -162,6 +163,11 @@ async function loadData() {
     await clearStore("templates");
     await bulkPut("templates", generated);
     state.templates = generated;
+  }
+
+  if (!state.templates.some((template) => Number(template.day) === Number(state.selectedDay))) {
+    state.selectedDay = Number(state.templates[0]?.day) || 1;
+    localStorage.setItem("lifti:selectedDay", String(state.selectedDay));
   }
 }
 
@@ -643,6 +649,26 @@ async function applyStrongLifts(data) {
   renderState();
 }
 
+async function applyPowerlifting(data) {
+  const settings = {
+    ...clone(state.settings),
+    program: "6-Day Powerlifting",
+    increment: parseNumber(data.increment, 5),
+    powerlifting: {
+      "Back Squat": parseNumber(data.squat),
+      "Bench Press": parseNumber(data.bench),
+      "Strict Press": parseNumber(data.press),
+      "Conventional Deadlift": parseNumber(data.conventionalDeadlift),
+      "Sumo Deadlift": parseNumber(data.sumoDeadlift)
+    }
+  };
+  await clearStore("templates");
+  await bulkPut("templates", generatePowerliftingTemplates(settings));
+  await setSetting("preferences", settings);
+  await loadData();
+  renderState();
+}
+
 async function exportBackup() {
   const backup = await exportAllData();
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
@@ -730,6 +756,7 @@ async function init() {
     discardRun,
     apply531,
     applyStrongLifts,
+    applyPowerlifting,
     exportBackup,
     importBackup,
     selectView,

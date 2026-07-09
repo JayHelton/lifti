@@ -83,8 +83,10 @@ button{color:inherit}
 .button-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .day-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .day-strip::-webkit-scrollbar{display:none}
-.day-pill{flex:0 0 auto;min-height:40px;border:1px solid var(--border);border-radius:999px;background:var(--bg2);color:var(--muted);padding:8px 13px;cursor:pointer}
+.day-pill{flex:0 0 auto;min-height:40px;border:1px solid var(--border);border-radius:999px;background:var(--bg2);color:var(--muted);padding:8px 13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;max-width:150px}
 .day-pill.active{background:var(--accent);border-color:var(--accent);color:#031311;font-weight:750}
+.day-label{font-size:.86rem;line-height:1}
+.day-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.66rem;line-height:1.1;opacity:.8}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field.inline{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px}
 .field-label,label{font-size:.75rem;color:var(--muted)}
@@ -154,7 +156,7 @@ canvas{display:block;width:100%;height:100%}
   .dock-icon{font-size:.82rem}
   .dock-label{font-size:.54rem}
   .day-strip{flex-wrap:wrap;overflow:visible}
-  .day-pill{flex:1 1 calc(25% - 8px);padding:8px 6px}
+  .day-pill{flex:1 1 calc(25% - 8px);padding:8px 6px;max-width:none}
   .set-grid{grid-template-columns:minmax(74px,.9fr) minmax(62px,.7fr) minmax(52px,.5fr) 38px;padding:7px}
   .set-grid.run{grid-template-columns:minmax(76px,1fr) minmax(76px,1fr) 38px}
   .set-grid.session{grid-template-columns:minmax(70px,.8fr) minmax(58px,.6fr) minmax(58px,.6fr) minmax(42px,.35fr)}
