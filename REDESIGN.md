@@ -3,7 +3,8 @@
 ## Removed functionality (from the primary UI)
 
 - Home dashboard
-- Bodyweight and Running primary navigation / trackers
+- Running primary navigation / tracker
+- Bodyweight tracker was later restored as a primary nav view
 - Template editor (`renderTemplateEditor`) and editable exercise/set fields
 - Add / remove exercise and set controls
 - Add Run forms in templates and sessions
@@ -19,7 +20,7 @@ Generators remain in `programs.js` behind `FEATURES.programGenerators = false` a
 ## New state and data flow
 
 1. **Boot** — seed defaults if needed → finalize any legacy active sessions to `finished` → load templates, completions, sessions, runs, bodyweight, settings.
-2. **Views** — only `workout` | `history` | `settings`; default `workout`. Persisted via hash + `lifti:activeView`.
+2. **Views** — `workout` | `bodyweight` | `history` | `settings`; default `workout`. Persisted via hash + `lifti:activeView`.
 3. **Selected day** — `lifti:selectedDay`. Changed only by Previous / Next, program replace (→ Day 1), or invalid-cache recovery (`normalizeSelectedDay`).
 4. **Workout** — read-only program day + exercise checklist. Checkbox toggles call `toggleExerciseCompletion(exerciseId)`.
 5. **Completions** — IndexedDB store `completions` (DB v2). Stable IDs: `programId::programDayId::exerciseId`. Check writes one record; uncheck deletes that id; writes are idempotent.

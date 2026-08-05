@@ -31,7 +31,7 @@ export const FEATURES = {
   programGenerators: false
 };
 
-const VALID_VIEWS = ["workout", "history", "settings"];
+const VALID_VIEWS = ["workout", "bodyweight", "history", "settings"];
 const TOAST_MS = 2400;
 
 const state = {
@@ -73,6 +73,15 @@ function initialView() {
 
 function clone(value) {
   return structuredClone(value);
+}
+
+function uid(prefix) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function parseNumber(value, fallback = 0) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
 }
 
 function sortByDateDesc(items, field) {
@@ -283,6 +292,46 @@ async function deleteHistoryItem(type, id) {
   renderState();
 }
 
+async function addBodyweight(date, weight) {
+  const parsed = parseNumber(weight);
+  if (!parsed) {
+    setToast("Enter a valid weight");
+    renderState();
+    return;
+  }
+  await put("bodyweight", {
+    id: uid("bw"),
+    date: date || new Date().toISOString().slice(0, 10),
+    weight: parsed,
+    createdAt: new Date().toISOString()
+  });
+  await loadData();
+  setToast("Bodyweight saved");
+  renderState();
+}
+
+async function updateBodyweight(id, field, value) {
+  const record = state.bodyweight.find((item) => item.id === id);
+  if (!record) return;
+  if (field === "date") record.date = value;
+  if (field === "weight") {
+    const parsed = parseNumber(value, record.weight);
+    if (!parsed) return;
+    record.weight = parsed;
+  }
+  await put("bodyweight", clone(record));
+  await loadData();
+  renderState();
+}
+
+async function deleteBodyweight(id) {
+  if (!id) return;
+  await remove("bodyweight", id);
+  await loadData();
+  setToast("Bodyweight entry deleted");
+  renderState();
+}
+
 async function replaceTemplates(templates, meta = {}) {
   await clearStore("templates");
   await bulkPut("templates", templates);
@@ -433,6 +482,9 @@ async function init() {
     setHistoryFilter,
     clearHistoryFilters,
     deleteHistoryItem,
+    addBodyweight,
+    updateBodyweight,
+    deleteBodyweight,
     replaceProgram,
     exportActiveProgram,
     exportBackup,

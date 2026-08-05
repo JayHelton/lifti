@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v12";
+const CACHE_VERSION = "v13";
 const CACHE_NAME = `lifti-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -11,6 +11,7 @@ const PRECACHE_URLS = [
   "programs.js",
   "completions.js",
   "program-io.js",
+  "bodyweight.js",
   "manifest.webmanifest",
   "favicon.svg",
   "icons/icon-192.png",

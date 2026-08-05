@@ -3,6 +3,7 @@ import {
   stableExerciseId,
   formatPrescription as formatPrescriptionCanonical
 } from "./completions.js";
+import { formatTrend, sortBodyweightAscending, weightTrend } from "./bodyweight.js";
 
 let actions = {};
 let root;
@@ -13,6 +14,7 @@ let lastActiveView = null;
 
 const VIEWS = [
   { id: "workout", label: "Workout", icon: iconWorkout },
+  { id: "bodyweight", label: "Weight", icon: iconBodyweight },
   { id: "history", label: "History", icon: iconHistory },
   { id: "settings", label: "Settings", icon: iconSettings }
 ];
@@ -44,6 +46,7 @@ export function initUI(nextActions) {
   }
 
   root.addEventListener("click", handleClick);
+  root.addEventListener("submit", handleSubmit);
   root.addEventListener("change", handleChange);
   root.addEventListener("input", handleInput);
 
@@ -78,10 +81,15 @@ export function render(state = {}) {
 
   let screen = "";
   if (activeView === "workout") screen = renderWorkoutScreen(state);
+  if (activeView === "bodyweight") screen = renderBodyweightScreen(state);
   if (activeView === "history") screen = renderHistoryScreen(state);
   if (activeView === "settings") screen = renderSettingsScreen(state);
 
   root.innerHTML = `${screen}${renderToast(state)}${renderGlobalAlerts(state)}`;
+
+  if (activeView === "bodyweight") {
+    drawBodyweightChart(state.bodyweight || []);
+  }
 }
 
 function normalizeView(view) {
@@ -160,6 +168,24 @@ function handleClick(event) {
   if (action === "prompt-install") actions.promptInstall?.();
   if (action === "import-program-cta") root.querySelector("#import-program-file")?.click();
   if (action === "set-activity-type") actions.setHistoryFilter?.({ activityType: button.dataset.activityType });
+  if (action === "delete-bodyweight" && confirm("Delete this bodyweight entry?")) {
+    actions.deleteBodyweight?.(button.dataset.id);
+  }
+}
+
+function handleSubmit(event) {
+  const form = event.target.closest("form[data-action]");
+  if (!form) return;
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form).entries());
+  const action = form.dataset.action;
+
+  if (action === "add-bodyweight") {
+    actions.addBodyweight?.(data.date, data.weight);
+    form.reset();
+    const dateInput = form.querySelector('input[name="date"]');
+    if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+  }
 }
 
 function toggleFilterPanel(button) {
@@ -194,6 +220,9 @@ function handleChange(event) {
       actions.importBackup?.(input.files[0]);
     }
     input.value = "";
+  }
+  if (bind === "bodyweight") {
+    actions.updateBodyweight?.(input.dataset.id, input.dataset.field, input.value);
   }
 }
 
@@ -423,6 +452,134 @@ function renderHistoryRow(item) {
       <button class="btn-overflow" type="button" data-action="delete-history" data-type="${escapeAttr(item.deleteType)}" data-id="${escapeAttr(item.id)}" aria-label="Delete ${escapeAttr(typeLabel)}">Delete</button>
     </div>
   </li>`;
+}
+
+export function renderBodyweightScreen(state) {
+  const entries = Array.isArray(state.bodyweight) ? state.bodyweight : [];
+  const current = entries[0];
+  const trend7 = weightTrend(entries, 7);
+  const trend30 = weightTrend(entries, 30);
+  const today = new Date().toISOString().slice(0, 10);
+  const unit = state.settings?.unit || "lb";
+
+  return `<section class="screen bodyweight-screen">
+    <header class="screen-header">
+      <h2 class="screen-title">Bodyweight</h2>
+      <p class="screen-subtitle">${current
+        ? `Current ${formatNumber(current.weight, 1)} ${escapeHtml(unit)}`
+        : "Track weight locally with trends and history."}</p>
+    </header>
+
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-label">Current</div>
+        <div class="metric-value">${current ? `${formatNumber(current.weight, 1)} ${escapeHtml(unit)}` : "None"}</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">7 day</div>
+        <div class="metric-value">${escapeHtml(formatTrend(trend7, formatNumber))}</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">30 day</div>
+        <div class="metric-value">${escapeHtml(formatTrend(trend30, formatNumber))}</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="bodyweight-chart" width="720" height="260" aria-label="Bodyweight chart"></canvas>
+    </div>
+
+    <form class="settings-block bodyweight-form" data-action="add-bodyweight">
+      <h3 class="settings-heading">Log weight</h3>
+      <div class="filter-grid">
+        <label class="field"><span class="field-label">Date</span><input class="input" type="date" name="date" value="${today}" required></label>
+        <label class="field"><span class="field-label">Weight (${escapeHtml(unit)})</span><input class="input" type="number" step="0.1" inputmode="decimal" name="weight" placeholder="192.4" required></label>
+      </div>
+      <button class="btn btn-primary" type="submit">Save entry</button>
+    </form>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">Entries</h3>
+      ${entries.length
+        ? `<ul class="bodyweight-list">${entries.map(renderBodyweightRow).join("")}</ul>`
+        : `<div class="empty-state compact"><p class="empty-text">No bodyweight entries yet.</p></div>`}
+    </section>
+  </section>`;
+}
+
+function renderBodyweightRow(item) {
+  return `<li class="bodyweight-row">
+    <div class="bodyweight-fields">
+      <label class="field">
+        <span class="field-label">Date</span>
+        <input class="input" type="date" data-bind="bodyweight" data-field="date" data-id="${escapeAttr(item.id)}" value="${escapeAttr(item.date)}">
+      </label>
+      <label class="field">
+        <span class="field-label">Weight</span>
+        <input class="input" type="number" step="0.1" inputmode="decimal" data-bind="bodyweight" data-field="weight" data-id="${escapeAttr(item.id)}" value="${escapeAttr(item.weight)}">
+      </label>
+    </div>
+    <button class="btn-overflow" type="button" data-action="delete-bodyweight" data-id="${escapeAttr(item.id)}" aria-label="Delete bodyweight entry">Delete</button>
+  </li>`;
+}
+
+function drawBodyweightChart(items) {
+  const canvas = document.getElementById("bodyweight-chart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const width = canvas.width;
+  const height = canvas.height;
+  const data = sortBodyweightAscending(items).slice(-30);
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#1a1d21";
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = "rgba(154, 163, 173, 0.18)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i += 1) {
+    const y = (i * height) / 4;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+
+  if (data.length < 2) {
+    ctx.fillStyle = "#9aa3ad";
+    ctx.font = "18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Add two entries for a trend", width / 2, height / 2);
+    return;
+  }
+
+  const weights = data.map((item) => Number(item.weight));
+  const min = Math.min(...weights) - 2;
+  const max = Math.max(...weights) + 2;
+  const x = (index) => 28 + index * ((width - 56) / Math.max(1, data.length - 1));
+  const y = (weight) => height - 26 - ((weight - min) / Math.max(1, max - min)) * (height - 52);
+
+  ctx.strokeStyle = "#4a9eff";
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  data.forEach((item, index) => {
+    const px = x(index);
+    const py = y(Number(item.weight));
+    if (index === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = "#6ab0ff";
+  data.forEach((item, index) => {
+    ctx.beginPath();
+    ctx.arc(x(index), y(Number(item.weight)), 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
 }
 
 export function renderSettingsScreen(state) {
@@ -705,6 +862,10 @@ function escapeAttr(value) {
 
 function iconWorkout() {
   return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 3 10v4l3.5 3.5"/><path d="m17.5 6.5 3.5 3.5v4l-3.5 3.5"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>`;
+}
+
+function iconBodyweight() {
+  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V5a4 4 0 0 1 8 0v1"/><path d="M12 11v3"/><path d="m10 13 2-2 2 2"/></svg>`;
 }
 
 function iconHistory() {
