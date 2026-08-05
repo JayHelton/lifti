@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v8";
+const CACHE_VERSION = "v9";
 const CACHE_NAME = `lifti-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
@@ -9,6 +9,9 @@ const PRECACHE_URLS = [
   "db.js",
   "ui.js",
   "programs.js",
+  "completions.js",
+  "program-io.js",
+  "features.js",
   "manifest.webmanifest",
   "favicon.svg",
   "icons/icon-192.png",

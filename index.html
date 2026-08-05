@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Lifti</title>
-  <meta name="description" content="A lightweight offline workout, run, and bodyweight tracker.">
-  <meta name="theme-color" content="#0B0F10">
+  <meta name="description" content="A simple offline workout runner — check off exercises from your imported program.">
+  <meta name="theme-color" content="#121416">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,13 +20,12 @@
   <header class="app-header">
     <h1 class="wordmark">lifti</h1>
     <div class="header-actions">
-      <button class="ghost-button" id="install-button" type="button" hidden>Install</button>
+      <button class="btn btn-ghost" id="install-button" type="button" hidden>Install</button>
     </div>
   </header>
-  <button id="home-back" class="floating-home" type="button" hidden>Back</button>
 
   <main id="app" class="app-shell" aria-live="polite"></main>
-  <nav id="bottom-nav" class="dock" aria-label="Primary sections"></nav>
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Primary navigation"></nav>
 
   <script type="module" src="app.js"></script>
   <script>
