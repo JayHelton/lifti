@@ -11,7 +11,7 @@
 - Set-level completion checkboxes and weight/rep inputs
 - Horizontal day-pill selector
 - Floating Back button
-- Program generator panels (5/3/1, StrongLifts 5×5, 6-day powerlifting)
+- Program generator panels (5/3/1, StrongLifts 5×5, 30-day linear squat/bench powerlifting)
 - Letter dock icons (H / W / BW / Run)
 
 Generators remain in `programs.js` behind `FEATURES.programGenerators = false` and are not mounted.
