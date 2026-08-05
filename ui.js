@@ -1,3 +1,9 @@
+import {
+  stableDayId,
+  stableExerciseId,
+  formatPrescription as formatPrescriptionCanonical
+} from "./completions.js";
+
 let actions = {};
 let root;
 let bottomNav;
@@ -62,6 +68,8 @@ export function render(state = {}) {
 
   renderBottomNav(activeView);
   syncInstallButton(state);
+  syncHeaderProgram(state);
+  syncHeaderHeight();
 
   if (state.loading) {
     root.innerHTML = renderLoading();
@@ -84,6 +92,23 @@ function syncInstallButton(state) {
   if (!installButton) return;
   const show = Boolean(state.canInstall);
   installButton.hidden = !show;
+}
+
+function syncHeaderProgram(state) {
+  const el = document.getElementById("header-program");
+  if (!el) return;
+  const settings = state.settings || {};
+  const templates = Array.isArray(state.templates) ? state.templates : [];
+  const metaProgram = templates.find((template) => template?.programMeta?.program)?.programMeta?.program;
+  const name = settings.programName || settings.program || metaProgram || "";
+  el.textContent = name;
+  el.hidden = !name;
+}
+
+function syncHeaderHeight() {
+  const header = document.querySelector(".app-header");
+  if (!header) return;
+  document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
 }
 
 function renderLoading() {
@@ -203,13 +228,13 @@ export function renderWorkoutScreen(state) {
 
   const exercises = Array.isArray(template.exercises) ? template.exercises : [];
   const completions = Array.isArray(state.completions) ? state.completions : [];
-  const completedIds = completedExerciseIds(completions, template, dayIndex);
+  const completedIds = completedExerciseIds(completions, template);
 
   return `<section class="screen workout-screen">
     ${renderDaySelector(state, sorted, selectedDay)}
     ${renderDaySummary(template, exercises, completedIds, state)}
     ${exercises.length
-      ? renderExerciseChecklist(template, exercises, completedIds, dayIndex)
+      ? renderExerciseChecklist(template, exercises, completedIds)
       : `<div class="empty-state compact"><p class="empty-text">No exercises for this day.</p></div>`}
   </section>`;
 }
@@ -261,20 +286,21 @@ export function renderDaySummary(template, exercises, completedIds, state) {
   </header>`;
 }
 
-export function renderExerciseChecklist(template, exercises, completedIds, dayIndex) {
+export function renderExerciseChecklist(template, exercises, completedIds) {
+  const dayId = stableDayId(template, template.day);
   return `<ul class="exercise-list" role="list">
     ${exercises.map((exercise, exerciseIndex) => renderExerciseItem(
       exercise,
       exerciseIndex,
-      dayIndex,
-      completedIds.has(exerciseId(dayIndex, exerciseIndex))
+      dayId,
+      completedIds.has(stableExerciseId(dayId, exerciseIndex))
     )).join("")}
   </ul>`;
 }
 
-export function renderExerciseItem(exercise, exerciseIndex, dayIndex, completed) {
-  const id = exerciseId(dayIndex, exerciseIndex);
-  const prescription = formatPrescription(exercise);
+export function renderExerciseItem(exercise, exerciseIndex, dayId, completed) {
+  const id = stableExerciseId(dayId, exerciseIndex);
+  const prescription = formatPrescriptionCanonical(exercise);
   const category = exercise?.category || (exercise?.type === "run" ? "Cardio" : "");
   const hasAmrap = (exercise?.sets || []).some((set) => set.amrap);
   const checkboxId = `exercise-${id}`;
@@ -587,8 +613,8 @@ function uniqueExerciseNames(state) {
   return [...names].sort((a, b) => a.localeCompare(b));
 }
 
-function completedExerciseIds(completions, template, dayIndex) {
-  const dayId = template?.id || `day-${template?.day}`;
+function completedExerciseIds(completions, template) {
+  const dayId = stableDayId(template, template?.day);
   const ids = new Set();
   completions.forEach((item) => {
     if (item.programDayId === dayId || Number(item.programDayNumber) === Number(template?.day)) {
@@ -596,10 +622,6 @@ function completedExerciseIds(completions, template, dayIndex) {
     }
   });
   return ids;
-}
-
-function exerciseId(dayIndex, exerciseIndex) {
-  return `ex-${dayIndex}-${exerciseIndex}`;
 }
 
 function resolveSelectedDay(state, templates) {
@@ -611,51 +633,6 @@ function resolveSelectedDay(state, templates) {
 
 function sortTemplates(templates) {
   return [...templates].sort((a, b) => Number(a.day) - Number(b.day));
-}
-
-function formatPrescription(exercise) {
-  if (!exercise) return "";
-  if (exercise.prescription) return String(exercise.prescription);
-  if (isRunExercise(exercise)) return formatRunPrescription(exercise);
-  const sets = exercise.sets || [];
-  if (!sets.length) return "";
-  const parts = sets.map(formatSetPrescription).filter(Boolean);
-  const unique = [...new Set(parts)];
-  if (unique.length === 1) return `${sets.length} × ${unique[0]}`;
-  return parts.join(", ");
-}
-
-function formatSetPrescription(set) {
-  const weight = Number(set.targetWeight) || 0;
-  const reps = Number(set.targetReps) || 0;
-  const suffix = set.amrap ? "+" : "";
-  if (weight > 0 && reps > 0) return `${formatNumber(weight)} × ${reps}${suffix}`;
-  if (reps > 0) return `${reps}${suffix} reps`;
-  if (weight > 0) return `${formatNumber(weight)} lb`;
-  return set.amrap ? "AMRAP" : "";
-}
-
-function formatRunPrescription(exercise) {
-  const set = exercise.sets?.[0] || {};
-  const parts = [];
-  const distance = Number(set.targetDistance) || 0;
-  const duration = Number(set.targetDurationSeconds) || 0;
-  if (distance > 0) parts.push(`${formatNumber(distance, 2)} mi`);
-  if (duration > 0) parts.push(formatDuration(duration));
-  return parts.join(" · ") || "Open run";
-}
-
-function isRunExercise(exercise) {
-  return exercise?.type === "run" || (exercise?.sets || []).some(hasRunFields);
-}
-
-function hasRunFields(set) {
-  return Boolean(set) && (
-    "targetDistance" in set ||
-    "targetDurationSeconds" in set ||
-    "actualDistance" in set ||
-    "actualDurationSeconds" in set
-  );
 }
 
 function isTypingTarget(target) {

@@ -21,6 +21,7 @@
   --danger-bg: #2a1818;
   --focus: #4a9eff;
   --nav-h: calc(56px + env(safe-area-inset-bottom, 0px));
+  --header-h: 53px;
   --tap-min: 44px;
   --space-1: 8px;
   --space-2: 16px;
@@ -93,6 +94,25 @@ button {
   letter-spacing: 0.08em;
   text-transform: lowercase;
   color: var(--text);
+}
+
+.header-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.header-program {
+  font-size: 0.75rem;
+  color: var(--text-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-program[hidden] {
+  display: none;
 }
 
 .header-actions {
@@ -191,7 +211,7 @@ button {
 
 .day-selector {
   position: sticky;
-  top: 53px;
+  top: var(--header-h);
   z-index: 20;
   margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0;
   padding: var(--space-2);

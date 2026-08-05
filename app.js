@@ -56,7 +56,8 @@ const state = {
   importError: "",
   exportMessage: "",
   persistenceError: "",
-  loading: true
+  loading: true,
+  canInstall: false
 };
 
 let deferredInstallPrompt = null;
@@ -227,7 +228,7 @@ async function toggleExerciseCompletion(exerciseId) {
   if (alreadyCompleted) {
     state.completions = removeCompletion(state.completions, completionId);
     await deleteCompletion(completionId);
-    setToast(`Unchecked ${exercise.name}`);
+    setToast("Completion removed");
   } else {
     const record = buildCompletionRecord({
       programId,
@@ -238,7 +239,7 @@ async function toggleExerciseCompletion(exerciseId) {
     });
     state.completions = addCompletion(state.completions, record);
     await persistCompletion(record);
-    setToast(`Completed ${exercise.name}`);
+    setToast("Added to history");
   }
 
   renderState();
@@ -285,20 +286,27 @@ async function deleteHistoryItem(type, id) {
 async function replaceTemplates(templates, programName) {
   await clearStore("templates");
   await bulkPut("templates", templates);
+  const nextSettings = {
+    ...clone(state.settings),
+    programImportedAt: new Date().toISOString()
+  };
   if (programName) {
-    const nextSettings = {
-      ...clone(state.settings),
-      program: programName
-    };
-    await setSetting("preferences", nextSettings);
-    state.settings = nextSettings;
+    nextSettings.program = programName;
   }
+  await setSetting("preferences", nextSettings);
+  state.settings = nextSettings;
   state.templates = [...templates].sort((a, b) => Number(a.day) - Number(b.day));
   persistSelectedDay(1);
 }
 
 async function replaceProgram(file) {
   if (!file) return;
+  if (state.templates.length > 0) {
+    const confirmed = confirm(
+      "Replace the active program? Selected day will reset to Day 1. History is kept."
+    );
+    if (!confirmed) return;
+  }
   try {
     const text = await file.text();
     const parsed = JSON.parse(text);
@@ -381,39 +389,21 @@ function promptInstall() {
   deferredInstallPrompt.prompt();
   deferredInstallPrompt.userChoice.catch(() => {}).finally(() => {
     deferredInstallPrompt = null;
-    const button = document.getElementById("install-button");
-    if (button) button.hidden = true;
+    state.canInstall = false;
+    renderState();
   });
 }
 
 function setupInstallPrompt() {
-  const button = document.getElementById("install-button");
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    if (button) button.hidden = false;
+    state.canInstall = true;
+    renderState();
   });
-  if (button) {
-    button.addEventListener("click", () => promptInstall());
-  }
 }
 
 async function init() {
-  setupInstallPrompt();
-
-  window.addEventListener("hashchange", () => {
-    const view = window.location.hash.replace("#", "");
-    if (VALID_VIEWS.includes(view) && view !== state.activeView) {
-      state.activeView = view;
-      localStorage.setItem("lifti:activeView", view);
-      renderState();
-    }
-  });
-
-  await seedDefaultsIfNeeded(defaultSeedData());
-  await finalizeActiveSessions();
-  await loadData();
-
   initUI({
     selectView,
     previousDay,
@@ -429,6 +419,21 @@ async function init() {
     clearLocalData,
     promptInstall
   });
+
+  setupInstallPrompt();
+
+  window.addEventListener("hashchange", () => {
+    const view = window.location.hash.replace("#", "");
+    if (VALID_VIEWS.includes(view) && view !== state.activeView) {
+      state.activeView = view;
+      localStorage.setItem("lifti:activeView", view);
+      renderState();
+    }
+  });
+
+  await seedDefaultsIfNeeded(defaultSeedData());
+  await finalizeActiveSessions();
+  await loadData();
 
   renderState();
 }
