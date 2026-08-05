@@ -1,0 +1,7704 @@
+{
+  "app": "Lifti",
+  "type": "program",
+  "program": "30-Day Linear Squat/Bench + Weakness",
+  "name": "30-Day Linear Squat/Bench + Weakness",
+  "description": "Thirty sequential training sessions with squat and bench every other session, alternating with targeted weakness work. No fixed rest sessions are programmed; insert rest days when needed and resume with the next numbered template.",
+  "exportedAt": "2026-08-05T06:26:00-04:00",
+  "settings": {
+    "increment": 5,
+    "unit": "lb",
+    "powerlifting": {
+      "Back Squat": 315,
+      "Bench Press": 225
+    }
+  },
+  "progressionRules": {
+    "mainLifts": [
+      "Days 1–9: volume block using squat 3×6 and bench 4×6.",
+      "Days 11–19: strength-volume block using squat 3×5 and bench 4×5.",
+      "Days 21–29: one top triple followed by two back-off sets of five.",
+      "Main-lift loads increase gradually across all 15 exposures.",
+      "Keep 1–2 reps in reserve; no AMRAP sets.",
+      "On a missed prescription, repeat that numbered session next time."
+    ],
+    "accessories": [
+      "Accessory entries are muscle targets rather than fixed exercises.",
+      "Choose any available movement that trains the listed target.",
+      "Use the same movement long enough to measure progress when practical.",
+      "When all prescribed reps are clean, add the smallest available load next exposure.",
+      "If load cannot increase, improve control, range of motion, or rep quality."
+    ],
+    "rest": "No traditional rest days are included. Take rest days on demand, then continue with the next numbered template rather than matching the program to calendar dates.",
+    "cardio": "Complete 15 minutes each session at an easy-to-moderate sustainable effort."
+  },
+  "phaseNotes": {
+    "1": "Establish technique and repeatable accessory loads with approximately 3 reps in reserve.",
+    "2": "Increase main-lift load and use small accessory load increases or higher reps.",
+    "3": "Practice heavier triples; add a third set to serratus, lower traps, biceps, and triceps."
+  },
+  "templates": [
+    {
+      "id": "linear-30-day-day-1",
+      "day": 1,
+      "name": "Day 1 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 205,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 1,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 1,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-2",
+      "day": 2,
+      "name": "Day 2 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 2,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 1,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-3",
+      "day": 3,
+      "name": "Day 3 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 210,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 3,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 2,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-4",
+      "day": 4,
+      "name": "Day 4 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 4,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 2,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-5",
+      "day": 5,
+      "name": "Day 5 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 215,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 5,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 3,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-6",
+      "day": 6,
+      "name": "Day 6 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 6,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 3,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-7",
+      "day": 7,
+      "name": "Day 7 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 7,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 4,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-8",
+      "day": 8,
+      "name": "Day 8 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 8,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 4,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-9",
+      "day": 9,
+      "name": "Day 9 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 225,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 225,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 225,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 9,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 5,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-10",
+      "day": 10,
+      "name": "Day 10 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 10,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 5,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-11",
+      "day": 11,
+      "name": "Day 11 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 11,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 6,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-12",
+      "day": 12,
+      "name": "Day 12 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 12,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 6,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-13",
+      "day": 13,
+      "name": "Day 13 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 13,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 7,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-14",
+      "day": 14,
+      "name": "Day 14 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 14,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 7,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-15",
+      "day": 15,
+      "name": "Day 15 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 15,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 8,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-16",
+      "day": 16,
+      "name": "Day 16 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 16,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 8,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-17",
+      "day": 17,
+      "name": "Day 17 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 17,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 9,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-18",
+      "day": 18,
+      "name": "Day 18 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 18,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 9,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-19",
+      "day": 19,
+      "name": "Day 19 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 250,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 250,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 250,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 19,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 10,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-20",
+      "day": 20,
+      "name": "Day 20 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 20,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 10,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-21",
+      "day": 21,
+      "name": "Day 21 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 255,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 225,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 225,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 155,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 21,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 11,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-22",
+      "day": 22,
+      "name": "Day 22 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 22,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 11,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-23",
+      "day": 23,
+      "name": "Day 23 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 260,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 180,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 23,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 12,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-24",
+      "day": 24,
+      "name": "Day 24 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 24,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 12,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-25",
+      "day": 25,
+      "name": "Day 25 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 265,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 185,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 25,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 13,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-26",
+      "day": 26,
+      "name": "Day 26 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 26,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 13,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-27",
+      "day": 27,
+      "name": "Day 27 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 270,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 190,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 27,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 14,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-28",
+      "day": 28,
+      "name": "Day 28 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 28,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 14,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-29",
+      "day": 29,
+      "name": "Day 29 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 275,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 29,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 15,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-30",
+      "day": 30,
+      "name": "Day 30 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 30,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 15,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    }
+  ],
+  "days": [
+    {
+      "id": "linear-30-day-day-1",
+      "day": 1,
+      "name": "Day 1 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 205,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 1,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 1,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-2",
+      "day": 2,
+      "name": "Day 2 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 2,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 1,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-3",
+      "day": 3,
+      "name": "Day 3 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 210,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 3,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 2,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-4",
+      "day": 4,
+      "name": "Day 4 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 4,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 2,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-5",
+      "day": 5,
+      "name": "Day 5 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 215,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 5,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 3,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-6",
+      "day": 6,
+      "name": "Day 6 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 6,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 3,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-7",
+      "day": 7,
+      "name": "Day 7 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 7,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 4,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-8",
+      "day": 8,
+      "name": "Day 8 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 8,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 4,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-9",
+      "day": 9,
+      "name": "Day 9 - Squat + Bench (Volume 6s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 225,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 225,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 225,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 9,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 5,
+        "phase": 1,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-10",
+      "day": 10,
+      "name": "Day 10 - Weakness Targets (Phase 1)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 10,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 5,
+        "phase": 1,
+        "progressionNote": "Establish loads at approximately 3 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-11",
+      "day": 11,
+      "name": "Day 11 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 11,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 6,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-12",
+      "day": 12,
+      "name": "Day 12 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 12,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 6,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-13",
+      "day": 13,
+      "name": "Day 13 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 13,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 7,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-14",
+      "day": 14,
+      "name": "Day 14 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 14,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 7,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-15",
+      "day": 15,
+      "name": "Day 15 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 15,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 8,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-16",
+      "day": 16,
+      "name": "Day 16 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 16,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 8,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-17",
+      "day": 17,
+      "name": "Day 17 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 17,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 9,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-18",
+      "day": 18,
+      "name": "Day 18 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 18,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 9,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-19",
+      "day": 19,
+      "name": "Day 19 - Squat + Bench (Volume 5s)",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 250,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 250,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 250,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 19,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 10,
+        "phase": 2,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-20",
+      "day": 20,
+      "name": "Day 20 - Weakness Targets (Phase 2)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 18,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 20,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 10,
+        "phase": 2,
+        "progressionNote": "Use a small load increase where possible; otherwise complete the higher rep target.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-21",
+      "day": 21,
+      "name": "Day 21 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 255,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 225,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 225,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 155,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 21,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 11,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-22",
+      "day": 22,
+      "name": "Day 22 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 22,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 11,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-23",
+      "day": 23,
+      "name": "Day 23 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 260,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 180,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 23,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 12,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-24",
+      "day": 24,
+      "name": "Day 24 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 24,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 12,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-25",
+      "day": 25,
+      "name": "Day 25 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 265,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 185,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstrings — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 25,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 13,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-26",
+      "day": 26,
+      "name": "Day 26 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 26,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 13,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-27",
+      "day": 27,
+      "name": "Day 27 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 270,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 240,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 190,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Quads — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 27,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 14,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-28",
+      "day": 28,
+      "name": "Day 28 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 28,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 14,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-29",
+      "day": 29,
+      "name": "Day 29 - Squat + Bench (Top Triple + Back-Offs)",
+      "exercises": [
+        {
+          "name": "Back Squat — Top Set",
+          "sets": [
+            {
+              "targetWeight": 275,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Top Set",
+          "sets": [
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press — Back-Off",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Upper Back — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glutes — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 29,
+        "sessionType": "Squat and Bench",
+        "mainLiftExposure": 15,
+        "phase": 3,
+        "progressionNote": "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    },
+    {
+      "id": "linear-30-day-day-30",
+      "day": 30,
+      "name": "Day 30 - Weakness Targets (Phase 3)",
+      "exercises": [
+        {
+          "name": "Serratus Anterior — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Lower Traps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Biceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Core — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Calves — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Forearms — Choose Any",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Cardio — Minutes",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "30-Day Linear Squat/Bench + Weakness",
+        "sequenceDay": 30,
+        "sessionType": "Weakness Targets",
+        "weaknessExposure": 15,
+        "phase": 3,
+        "progressionNote": "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve.",
+        "schedule": "30 sequential sessions; insert rest days on demand without skipping templates"
+      }
+    }
+  ]
+}

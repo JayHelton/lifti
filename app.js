@@ -283,15 +283,31 @@ async function deleteHistoryItem(type, id) {
   renderState();
 }
 
-async function replaceTemplates(templates, programName) {
+async function replaceTemplates(templates, meta = {}) {
   await clearStore("templates");
   await bulkPut("templates", templates);
   const nextSettings = {
     ...clone(state.settings),
     programImportedAt: new Date().toISOString()
   };
+  const programName = meta.programName || meta.program || meta.name;
   if (programName) {
     nextSettings.program = programName;
+    nextSettings.programName = programName;
+  }
+  if (meta.description != null) {
+    nextSettings.programDescription = meta.description;
+    nextSettings.description = meta.description;
+  }
+  if (meta.settings && typeof meta.settings === "object") {
+    if (meta.settings.increment != null) nextSettings.increment = meta.settings.increment;
+    if (meta.settings.unit) nextSettings.unit = meta.settings.unit;
+    if (meta.settings.powerlifting) {
+      nextSettings.powerlifting = {
+        ...nextSettings.powerlifting,
+        ...meta.settings.powerlifting
+      };
+    }
   }
   await setSetting("preferences", nextSettings);
   state.settings = nextSettings;
@@ -311,7 +327,12 @@ async function replaceProgram(file) {
     const text = await file.text();
     const parsed = JSON.parse(text);
     const program = validateProgramData(parsed);
-    await replaceTemplates(program.days, program.program || program.name);
+    await replaceTemplates(program.days, {
+      program: program.program,
+      name: program.name,
+      description: program.description,
+      settings: program.settings
+    });
     state.importError = "";
     setToast(`Imported ${program.name}`);
   } catch (error) {

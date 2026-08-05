@@ -53,8 +53,14 @@ export function validateProgramData(data) {
     throw new Error("This file looks like a full backup. Use Import Backup instead.");
   }
 
-  const days = Array.isArray(data.days) ? data.days : null;
-  if (!days?.length) throw new Error("Program must include a non-empty days array.");
+  const days = Array.isArray(data.days)
+    ? data.days
+    : Array.isArray(data.templates)
+      ? data.templates
+      : null;
+  if (!days?.length) {
+    throw new Error("Program must include a non-empty days or templates array.");
+  }
   if (!days.every(isTemplateDay)) {
     throw new Error("Each program day must include day, name, and exercises with sets.");
   }
@@ -63,7 +69,8 @@ export function validateProgramData(data) {
     name: String(data.name || data.program || "Imported Program"),
     description: String(data.description || ""),
     program: String(data.program || data.name || "Imported Program"),
-    days: days.map(normalizeTemplateDay)
+    days: days.map(normalizeTemplateDay),
+    settings: isObject(data.settings) ? data.settings : undefined
   };
 }
 

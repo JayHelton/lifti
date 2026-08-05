@@ -54,8 +54,24 @@ export const DEFAULT_EXERCISES = [
   "Core",
   "Rehab Work",
   "Cardio",
+  "Cardio — Minutes",
   "Easy Run",
-  "Mobility"
+  "Mobility",
+  "Back Squat — Top Set",
+  "Back Squat — Back-Off",
+  "Bench Press — Top Set",
+  "Bench Press — Back-Off",
+  "Upper Back — Choose Any",
+  "Hamstrings — Choose Any",
+  "Quads — Choose Any",
+  "Glutes — Choose Any",
+  "Triceps — Choose Any",
+  "Biceps — Choose Any",
+  "Serratus Anterior — Choose Any",
+  "Lower Traps — Choose Any",
+  "Core — Choose Any",
+  "Calves — Choose Any",
+  "Forearms — Choose Any"
 ];
 
 export const DEFAULT_SETTINGS = {
@@ -81,10 +97,7 @@ export const DEFAULT_SETTINGS = {
   },
   powerlifting: {
     "Back Squat": 315,
-    "Bench Press": 225,
-    "Strict Press": 135,
-    "Conventional Deadlift": 365,
-    "Sumo Deadlift": 315
+    "Bench Press": 225
   }
 };
 
@@ -299,126 +312,154 @@ export function generateStrongLiftsTemplates(options = {}) {
   ];
 }
 
-const POWERLIFTING_PROGRAM = "6-Day Powerlifting";
-
-const POWERLIFTING_WEEKS = {
-  1: "Listed percentages",
-  2: "Add 5 lb upper body / 10 lb lower body",
-  3: "Push top sets harder, leaving 1-2 reps in reserve",
-  4: "Deload"
+const POWERLIFTING_PROGRAM = "30-Day Linear Squat/Bench + Weakness";
+const POWERLIFTING_DESCRIPTION = "Thirty sequential training sessions with squat and bench every other session, alternating with targeted weakness work. No fixed rest sessions are programmed; insert rest days when needed and resume with the next numbered template.";
+const POWERLIFTING_SCHEDULE = "30 sequential sessions; insert rest days on demand without skipping templates";
+const POWERLIFTING_REFERENCE_MAXES = {
+  "Back Squat": 315,
+  "Bench Press": 225
 };
 
-const POWERLIFTING_DAYS = [
-  {
-    name: "Squat Volume + Bench Volume",
-    exercises: [
-      { name: "Back Squat", sets: 3, reps: 6, percent: 0.7, loadType: "lower" },
-      { name: "Bench Press", sets: 4, reps: 5, percent: 0.75, loadType: "upper" },
-      { name: "Paused Bench Press", maxKey: "Bench Press", sets: 2, reps: 6, percent: 0.7, loadType: "upper" },
-      { name: "Romanian Deadlift", sets: 2, reps: 10 },
-      { name: "Leg Press or Narrow-Stance Squat", sets: 2, reps: 15 },
-      { name: "Triceps Pushdowns", sets: 2, reps: 15 },
-      { name: "Abs", sets: 3, reps: 20 }
-    ]
-  },
-  {
-    name: "Bench Intensity + Chest/Triceps",
-    exercises: [
-      { name: "Back Squat", sets: 3, reps: 6, percent: 0.7, loadType: "lower" },
-      { name: "Bench Press", sets: 3, reps: 3, percent: 0.85, loadType: "upper" },
-      { name: "Bench Press Back-Off", maxKey: "Bench Press", sets: 2, reps: 12, percent: 0.75, loadType: "upper" },
-      { name: "Flat DB Flyes or Pec Deck", sets: 2, reps: 15 },
-      { name: "Weighted Dips", sets: 2, reps: 12 },
-      { name: "Skull Crushers", sets: 2, reps: 12 },
-      { name: "Triceps Extensions", sets: 2, reps: 15 }
-    ]
-  },
-  {
-    name: "Squat/Bench Heavy Practice + Lower Accessories",
-    exercises: [
-      { name: "Back Squat", sets: 3, reps: 5, percent: 0.75, loadType: "lower" },
-      { name: "Bench Press", sets: 3, reps: 2, percent: 0.9, loadType: "upper" },
-      { name: "Back Squat Back-Off", maxKey: "Back Squat", sets: 3, reps: 10, percent: 0.65, loadType: "lower" },
-      { name: "Sumo Deadlift", sets: 2, reps: 15 },
-      { name: "Weighted Lunges", sets: 3, reps: 10 },
-      { name: "Hamstring Curls", sets: 2, reps: 10 },
-      { name: "Glute Ham Raises", sets: 2, reps: 15 }
-    ]
-  },
-  {
-    name: "Pull Day / Upper Back",
-    exercises: [
-      { name: "Pull-Ups", sets: 3, reps: 12 },
-      { name: "Wide-Grip Lat Pulldowns", sets: 3, reps: 15 },
-      { name: "Barbell Row", sets: 2, reps: 15 },
-      { name: "Dumbbell Side Raises", sets: 2, reps: 15 },
-      { name: "Barbell Curls", sets: 2, reps: 12 },
-      { name: "Barbell Shrugs", sets: 2, reps: 15 },
-      { name: "Face Pulls", sets: 2, reps: 20 }
-    ]
-  },
-  {
-    name: "Squat Intensity + Posterior Chain",
-    exercises: [
-      { name: "Back Squat", sets: 3, reps: 4, percent: 0.8, loadType: "lower" },
-      { name: "Strict Press", sets: 3, reps: 5, fixedWeight: true, loadType: "upper" },
-      { name: "Glute Ham Raises", sets: 2, reps: 15 },
-      { name: "Good Mornings", sets: 2, reps: 15 },
-      { name: "Barbell Hip Extensions / Hip Thrusts", sets: 2, reps: 10 },
-      { name: "Single-Leg RDLs", sets: 2, reps: 15 },
-      { name: "Plank or Weighted Abs", sets: 3, reps: 0 }
-    ]
-  },
-  {
-    name: "Heavy Squat + Deadlift Singles",
-    exercises: [
-      { name: "Back Squat", sets: 4, reps: 3, percent: 0.85, loadType: "lower" },
-      { name: "Conventional Deadlift", sets: 2, reps: 1, percent: 0.9, loadType: "lower" },
-      { name: "Sumo Deadlift", sets: 2, reps: 1, percent: 0.85, loadType: "lower" },
-      { name: "Hamstring Curls", sets: 2, reps: 10 },
-      { name: "Barbell Curls", sets: 2, reps: 12 },
-      { name: "Dumbbell Hammer Curls", sets: 2, reps: 12 },
-      { name: "Optional Back-Off Deadlift", maxKey: "Conventional Deadlift", sets: 2, reps: 5, percent: 0.7, loadType: "lower" }
-    ]
-  }
-];
+// Absolute working weights for the reference maxes above (15 main-lift exposures).
+const POWERLIFTING_SQUAT_LOADS = [205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275];
+const POWERLIFTING_BENCH_LOADS = [145, 150, 150, 155, 155, 160, 160, 165, 165, 170, 175, 180, 185, 190, 195];
+const POWERLIFTING_SQUAT_BACKOFFS = [225, 230, 235, 240, 245];
+const POWERLIFTING_BENCH_BACKOFFS = [155, 160, 165, 170, 175];
+
+const POWERLIFTING_PHASE_NOTES = {
+  1: "Establish technique and repeatable accessory loads with approximately 3 reps in reserve.",
+  2: "Increase main-lift load and use small accessory load increases or higher reps.",
+  3: "Practice heavier triples; add a third set to serratus, lower traps, biceps, and triceps."
+};
+
+const POWERLIFTING_WEAKNESS_NOTES = {
+  1: "Establish loads at approximately 3 reps in reserve.",
+  2: "Use a small load increase where possible; otherwise complete the higher rep target.",
+  3: "Add a third set to the four highest-priority targets; keep 1–2 reps in reserve."
+};
+
+const POWERLIFTING_MAIN_NOTE = "Complete every prescribed rep with 1–2 reps in reserve. If a main lift is missed, repeat this template next time instead of advancing.";
+
+const POWERLIFTING_LOWER_ACCESSORIES = ["Hamstrings — Choose Any", "Quads — Choose Any", "Glutes — Choose Any"];
 
 function powerliftingMaxes(settings) {
   const p = settings.powerlifting || {};
   return {
-    "Back Squat": Number(p["Back Squat"] ?? p.Squat ?? settings.trainingMaxes.Squat) || 0,
-    "Bench Press": Number(p["Bench Press"] ?? settings.trainingMaxes["Bench Press"]) || 0,
-    "Strict Press": Number(p["Strict Press"] ?? p.Press ?? settings.trainingMaxes.Press) || 0,
-    "Conventional Deadlift": Number(p["Conventional Deadlift"] ?? p.Deadlift ?? settings.trainingMaxes.Deadlift) || 0,
-    "Sumo Deadlift": Number(p["Sumo Deadlift"] ?? p.Deadlift ?? settings.trainingMaxes.Deadlift) || 0
+    "Back Squat": Number(p["Back Squat"] ?? p.Squat ?? settings.trainingMaxes?.Squat) || 0,
+    "Bench Press": Number(p["Bench Press"] ?? settings.trainingMaxes?.["Bench Press"]) || 0
   };
 }
 
-function powerliftingSetCount(exercise, week) {
-  if (week !== 4 || exercise.percent) return exercise.sets;
-  return Math.max(1, Math.ceil(Number(exercise.sets || 1) / 2));
+function scalePowerliftingWeight(referenceWeight, userMax, referenceMax, increment) {
+  if (!referenceWeight) return 0;
+  const ratio = (Number(userMax) || 0) / (Number(referenceMax) || 1);
+  return roundWeight(referenceWeight * ratio, increment);
 }
 
-function powerliftingTargetWeight(exercise, week, settings, maxes) {
-  const max = maxes[exercise.maxKey || exercise.name] || 0;
-  if (!exercise.percent && !exercise.fixedWeight) return 0;
-  const deloadFactor = week === 4 ? 0.75 : 1;
-  const weeklyAdd = (week === 2 || week === 3) ? (exercise.loadType === "upper" ? 5 : 10) : 0;
-  const baseWeight = exercise.percent ? max * exercise.percent : max;
-  return roundWeight((baseWeight * deloadFactor) + weeklyAdd, settings.increment);
+function powerliftingPhase(day) {
+  if (day <= 10) return 1;
+  if (day <= 20) return 2;
+  return 3;
 }
 
-function powerliftingExercise(exercise, week, settings, maxes) {
-  const sets = powerliftingSetCount(exercise, week);
-  const targetWeight = powerliftingTargetWeight(exercise, week, settings, maxes);
-  return {
-    name: exercise.name,
-    sets: Array.from({ length: sets }, (_, index) => makeSet(
-      targetWeight,
-      exercise.reps,
-      week === 3 && Boolean(exercise.percent) && index === sets - 1
-    ))
-  };
+function powerliftingMainTitle(phase) {
+  if (phase === 1) return "Squat + Bench (Volume 6s)";
+  if (phase === 2) return "Squat + Bench (Volume 5s)";
+  return "Squat + Bench (Top Triple + Back-Offs)";
+}
+
+function powerliftingWeaknessPrescription(phase) {
+  if (phase === 1) {
+    return [
+      ["Serratus Anterior — Choose Any", 2, 12],
+      ["Lower Traps — Choose Any", 2, 12],
+      ["Biceps — Choose Any", 2, 10],
+      ["Triceps — Choose Any", 2, 10],
+      ["Core — Choose Any", 2, 15],
+      ["Calves — Choose Any", 2, 15],
+      ["Forearms — Choose Any", 2, 15],
+      ["Cardio — Minutes", 1, 15]
+    ];
+  }
+  if (phase === 2) {
+    return [
+      ["Serratus Anterior — Choose Any", 2, 15],
+      ["Lower Traps — Choose Any", 2, 15],
+      ["Biceps — Choose Any", 2, 12],
+      ["Triceps — Choose Any", 2, 12],
+      ["Core — Choose Any", 2, 18],
+      ["Calves — Choose Any", 2, 18],
+      ["Forearms — Choose Any", 2, 18],
+      ["Cardio — Minutes", 1, 15]
+    ];
+  }
+  return [
+    ["Serratus Anterior — Choose Any", 3, 10],
+    ["Lower Traps — Choose Any", 3, 10],
+    ["Biceps — Choose Any", 3, 10],
+    ["Triceps — Choose Any", 3, 10],
+    ["Core — Choose Any", 2, 15],
+    ["Calves — Choose Any", 2, 15],
+    ["Forearms — Choose Any", 2, 15],
+    ["Cardio — Minutes", 1, 15]
+  ];
+}
+
+function powerliftingMainAccessories(exposure) {
+  const lower = POWERLIFTING_LOWER_ACCESSORIES[(exposure - 1) % POWERLIFTING_LOWER_ACCESSORIES.length];
+  const arm = exposure % 3 === 2 ? "Biceps — Choose Any" : "Triceps — Choose Any";
+  return [
+    assistance("Upper Back — Choose Any", 2, 0, 10),
+    assistance(lower, 2, 0, 10),
+    assistance(arm, 2, 0, 10),
+    assistance("Cardio — Minutes", 1, 0, 15)
+  ];
+}
+
+function powerliftingMainExercises(exposure, settings, maxes) {
+  const increment = Number(settings.increment) || 5;
+  const squatRef = POWERLIFTING_SQUAT_LOADS[exposure - 1];
+  const benchRef = POWERLIFTING_BENCH_LOADS[exposure - 1];
+  const squat = scalePowerliftingWeight(squatRef, maxes["Back Squat"], POWERLIFTING_REFERENCE_MAXES["Back Squat"], increment);
+  const bench = scalePowerliftingWeight(benchRef, maxes["Bench Press"], POWERLIFTING_REFERENCE_MAXES["Bench Press"], increment);
+
+  if (exposure <= 5) {
+    return [
+      assistance("Back Squat", 3, squat, 6),
+      assistance("Bench Press", 4, bench, 6),
+      ...powerliftingMainAccessories(exposure)
+    ];
+  }
+
+  if (exposure <= 10) {
+    return [
+      assistance("Back Squat", 3, squat, 5),
+      assistance("Bench Press", 4, bench, 5),
+      ...powerliftingMainAccessories(exposure)
+    ];
+  }
+
+  const backoffIndex = exposure - 11;
+  const squatBackoff = scalePowerliftingWeight(
+    POWERLIFTING_SQUAT_BACKOFFS[backoffIndex],
+    maxes["Back Squat"],
+    POWERLIFTING_REFERENCE_MAXES["Back Squat"],
+    increment
+  );
+  const benchBackoff = scalePowerliftingWeight(
+    POWERLIFTING_BENCH_BACKOFFS[backoffIndex],
+    maxes["Bench Press"],
+    POWERLIFTING_REFERENCE_MAXES["Bench Press"],
+    increment
+  );
+
+  return [
+    assistance("Back Squat — Top Set", 1, squat, 3),
+    assistance("Back Squat — Back-Off", 2, squatBackoff, 5),
+    assistance("Bench Press — Top Set", 1, bench, 3),
+    assistance("Bench Press — Back-Off", 2, benchBackoff, 5),
+    ...powerliftingMainAccessories(exposure)
+  ];
 }
 
 export function generatePowerliftingTemplates(options = {}) {
@@ -426,26 +467,74 @@ export function generatePowerliftingTemplates(options = {}) {
   const maxes = powerliftingMaxes(settings);
   const templates = [];
 
-  [1, 2, 3, 4].forEach((week) => {
-    POWERLIFTING_DAYS.forEach((day, dayIndex) => {
-      const programDay = dayIndex + 1;
-      templates.push(template(
-        `powerlifting-week-${week}-day-${programDay}`,
-        ((week - 1) * POWERLIFTING_DAYS.length) + programDay,
-        `W${week}D${programDay} - ${day.name}`,
-        day.exercises.map((exercise) => powerliftingExercise(exercise, week, settings, maxes)),
-        {
-          program: POWERLIFTING_PROGRAM,
-          week,
-          programDay,
-          weekNote: POWERLIFTING_WEEKS[week],
-          schedule: "4 weeks, 6 lifting days per week"
-        }
-      ));
-    });
-  });
+  for (let day = 1; day <= 30; day += 1) {
+    const phase = powerliftingPhase(day);
+    const isMainDay = day % 2 === 1;
+    const exposure = Math.ceil(day / 2);
+    const exercises = isMainDay
+      ? powerliftingMainExercises(exposure, settings, maxes)
+      : powerliftingWeaknessPrescription(phase).map(([name, sets, reps]) => assistance(name, sets, 0, reps));
+
+    templates.push(template(
+      `linear-30-day-day-${day}`,
+      day,
+      isMainDay
+        ? `Day ${day} - ${powerliftingMainTitle(phase)}`
+        : `Day ${day} - Weakness Targets (Phase ${phase})`,
+      exercises,
+      {
+        program: POWERLIFTING_PROGRAM,
+        sequenceDay: day,
+        sessionType: isMainDay ? "Squat and Bench" : "Weakness Targets",
+        ...(isMainDay ? { mainLiftExposure: exposure } : { weaknessExposure: exposure }),
+        phase,
+        progressionNote: isMainDay ? POWERLIFTING_MAIN_NOTE : POWERLIFTING_WEAKNESS_NOTES[phase],
+        schedule: POWERLIFTING_SCHEDULE
+      }
+    ));
+  }
 
   return templates;
+}
+
+export function buildPowerliftingProgramExport(options = {}) {
+  const settings = mergeSettings(options);
+  const templates = generatePowerliftingTemplates(settings);
+  return {
+    app: "Lifti",
+    type: "program",
+    program: POWERLIFTING_PROGRAM,
+    name: POWERLIFTING_PROGRAM,
+    description: POWERLIFTING_DESCRIPTION,
+    exportedAt: new Date().toISOString(),
+    settings: {
+      increment: Number(settings.increment) || 5,
+      unit: settings.unit || "lb",
+      powerlifting: powerliftingMaxes(settings)
+    },
+    progressionRules: {
+      mainLifts: [
+        "Days 1–9: volume block using squat 3×6 and bench 4×6.",
+        "Days 11–19: strength-volume block using squat 3×5 and bench 4×5.",
+        "Days 21–29: one top triple followed by two back-off sets of five.",
+        "Main-lift loads increase gradually across all 15 exposures.",
+        "Keep 1–2 reps in reserve; no AMRAP sets.",
+        "On a missed prescription, repeat that numbered session next time."
+      ],
+      accessories: [
+        "Accessory entries are muscle targets rather than fixed exercises.",
+        "Choose any available movement that trains the listed target.",
+        "Use the same movement long enough to measure progress when practical.",
+        "When all prescribed reps are clean, add the smallest available load next exposure.",
+        "If load cannot increase, improve control, range of motion, or rep quality."
+      ],
+      rest: "No traditional rest days are included. Take rest days on demand, then continue with the next numbered template rather than matching the program to calendar dates.",
+      cardio: "Complete 15 minutes each session at an easy-to-moderate sustainable effort."
+    },
+    phaseNotes: { ...POWERLIFTING_PHASE_NOTES },
+    templates,
+    days: templates
+  };
 }
 
 export function progress531TrainingMaxes(trainingMaxes) {
