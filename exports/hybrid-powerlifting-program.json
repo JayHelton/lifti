@@ -1,0 +1,3081 @@
+{
+  "app": "Lifti",
+  "program": "6-Day Powerlifting",
+  "description": "4 weeks, 6 lifting days per week",
+  "exportedAt": "2026-08-05T10:14:59.623Z",
+  "settings": {
+    "increment": 5,
+    "unit": "lb",
+    "powerlifting": {
+      "Back Squat": 315,
+      "Bench Press": 225,
+      "Strict Press": 135,
+      "Conventional Deadlift": 365,
+      "Sumo Deadlift": 315
+    }
+  },
+  "weekNotes": {
+    "1": "Listed percentages",
+    "2": "Add 5 lb upper body / 10 lb lower body",
+    "3": "Push top sets harder, leaving 1-2 reps in reserve",
+    "4": "Deload"
+  },
+  "templates": [
+    {
+      "id": "powerlifting-week-1-day-1",
+      "day": 1,
+      "name": "W1D1 - Squat Volume + Bench Volume",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Paused Bench Press",
+          "sets": [
+            {
+              "targetWeight": 160,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 160,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Romanian Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Leg Press or Narrow-Stance Squat",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Pushdowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 1,
+        "programDay": 1,
+        "weekNote": "Listed percentages",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-1-day-2",
+      "day": 2,
+      "name": "W1D2 - Bench Intensity + Chest/Triceps",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 220,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 190,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 190,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 190,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press Back-Off",
+          "sets": [
+            {
+              "targetWeight": 170,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 170,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Flat DB Flyes or Pec Deck",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Dips",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Skull Crushers",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Extensions",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 1,
+        "programDay": 2,
+        "weekNote": "Listed percentages",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-1-day-3",
+      "day": 3,
+      "name": "W1D3 - Squat/Bench Heavy Practice + Lower Accessories",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 235,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 205,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 2,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat Back-Off",
+          "sets": [
+            {
+              "targetWeight": 205,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 205,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Lunges",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 1,
+        "programDay": 3,
+        "weekNote": "Listed percentages",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-1-day-4",
+      "day": 4,
+      "name": "W1D4 - Pull Day / Upper Back",
+      "exercises": [
+        {
+          "name": "Pull-Ups",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Wide-Grip Lat Pulldowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Row",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Side Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Shrugs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Face Pulls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 1,
+        "programDay": 4,
+        "weekNote": "Listed percentages",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-1-day-5",
+      "day": 5,
+      "name": "W1D5 - Squat Intensity + Posterior Chain",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 250,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 250,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 250,
+              "targetReps": 4,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Strict Press",
+          "sets": [
+            {
+              "targetWeight": 135,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 135,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 135,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Good Mornings",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Hip Extensions / Hip Thrusts",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Single-Leg RDLs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Plank or Weighted Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 1,
+        "programDay": 5,
+        "weekNote": "Listed percentages",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-1-day-6",
+      "day": 6,
+      "name": "W1D6 - Heavy Squat + Deadlift Singles",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 270,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 270,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 270,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 270,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Conventional Deadlift",
+          "sets": [
+            {
+              "targetWeight": 330,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 330,
+              "targetReps": 1,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 270,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 270,
+              "targetReps": 1,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Hammer Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Optional Back-Off Deadlift",
+          "sets": [
+            {
+              "targetWeight": 255,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 255,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 1,
+        "programDay": 6,
+        "weekNote": "Listed percentages",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-2-day-1",
+      "day": 7,
+      "name": "W2D1 - Squat Volume + Bench Volume",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Paused Bench Press",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Romanian Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Leg Press or Narrow-Stance Squat",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Pushdowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 2,
+        "programDay": 1,
+        "weekNote": "Add 5 lb upper body / 10 lb lower body",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-2-day-2",
+      "day": 8,
+      "name": "W2D2 - Bench Intensity + Chest/Triceps",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press Back-Off",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Flat DB Flyes or Pec Deck",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Dips",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Skull Crushers",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Extensions",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 2,
+        "programDay": 2,
+        "weekNote": "Add 5 lb upper body / 10 lb lower body",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-2-day-3",
+      "day": 9,
+      "name": "W2D3 - Squat/Bench Heavy Practice + Lower Accessories",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 210,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 2,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat Back-Off",
+          "sets": [
+            {
+              "targetWeight": 215,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Lunges",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 2,
+        "programDay": 3,
+        "weekNote": "Add 5 lb upper body / 10 lb lower body",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-2-day-4",
+      "day": 10,
+      "name": "W2D4 - Pull Day / Upper Back",
+      "exercises": [
+        {
+          "name": "Pull-Ups",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Wide-Grip Lat Pulldowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Row",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Side Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Shrugs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Face Pulls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 2,
+        "programDay": 4,
+        "weekNote": "Add 5 lb upper body / 10 lb lower body",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-2-day-5",
+      "day": 11,
+      "name": "W2D5 - Squat Intensity + Posterior Chain",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 260,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 260,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 260,
+              "targetReps": 4,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Strict Press",
+          "sets": [
+            {
+              "targetWeight": 140,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 140,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 140,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Good Mornings",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Hip Extensions / Hip Thrusts",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Single-Leg RDLs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Plank or Weighted Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 2,
+        "programDay": 5,
+        "weekNote": "Add 5 lb upper body / 10 lb lower body",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-2-day-6",
+      "day": 12,
+      "name": "W2D6 - Heavy Squat + Deadlift Singles",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Conventional Deadlift",
+          "sets": [
+            {
+              "targetWeight": 340,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 340,
+              "targetReps": 1,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 280,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 1,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Hammer Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Optional Back-Off Deadlift",
+          "sets": [
+            {
+              "targetWeight": 265,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 265,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 2,
+        "programDay": 6,
+        "weekNote": "Add 5 lb upper body / 10 lb lower body",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-3-day-1",
+      "day": 13,
+      "name": "W3D1 - Squat Volume + Bench Volume",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Paused Bench Press",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Romanian Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Leg Press or Narrow-Stance Squat",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Pushdowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 3,
+        "programDay": 1,
+        "weekNote": "Push top sets harder, leaving 1-2 reps in reserve",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-3-day-2",
+      "day": 14,
+      "name": "W3D2 - Bench Intensity + Chest/Triceps",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 230,
+              "targetReps": 6,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 195,
+              "targetReps": 3,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Bench Press Back-Off",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 12,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Flat DB Flyes or Pec Deck",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Dips",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Skull Crushers",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Extensions",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 3,
+        "programDay": 2,
+        "weekNote": "Push top sets harder, leaving 1-2 reps in reserve",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-3-day-3",
+      "day": 15,
+      "name": "W3D3 - Squat/Bench Heavy Practice + Lower Accessories",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 5,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 210,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 210,
+              "targetReps": 2,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Back Squat Back-Off",
+          "sets": [
+            {
+              "targetWeight": 215,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 215,
+              "targetReps": 10,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Lunges",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 3,
+        "programDay": 3,
+        "weekNote": "Push top sets harder, leaving 1-2 reps in reserve",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-3-day-4",
+      "day": 16,
+      "name": "W3D4 - Pull Day / Upper Back",
+      "exercises": [
+        {
+          "name": "Pull-Ups",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Wide-Grip Lat Pulldowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Row",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Side Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Shrugs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Face Pulls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 3,
+        "programDay": 4,
+        "weekNote": "Push top sets harder, leaving 1-2 reps in reserve",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-3-day-5",
+      "day": 17,
+      "name": "W3D5 - Squat Intensity + Posterior Chain",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 260,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 260,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 260,
+              "targetReps": 4,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Strict Press",
+          "sets": [
+            {
+              "targetWeight": 140,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 140,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 140,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Good Mornings",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Hip Extensions / Hip Thrusts",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Single-Leg RDLs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Plank or Weighted Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 3,
+        "programDay": 5,
+        "weekNote": "Push top sets harder, leaving 1-2 reps in reserve",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-3-day-6",
+      "day": 18,
+      "name": "W3D6 - Heavy Squat + Deadlift Singles",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 3,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Conventional Deadlift",
+          "sets": [
+            {
+              "targetWeight": 340,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 340,
+              "targetReps": 1,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 280,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 280,
+              "targetReps": 1,
+              "amrap": true
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Hammer Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Optional Back-Off Deadlift",
+          "sets": [
+            {
+              "targetWeight": 265,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 265,
+              "targetReps": 5,
+              "amrap": true
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 3,
+        "programDay": 6,
+        "weekNote": "Push top sets harder, leaving 1-2 reps in reserve",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-4-day-1",
+      "day": 19,
+      "name": "W4D1 - Squat Volume + Bench Volume",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 125,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 125,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 125,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 125,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Paused Bench Press",
+          "sets": [
+            {
+              "targetWeight": 120,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 120,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Romanian Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Leg Press or Narrow-Stance Squat",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Pushdowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 4,
+        "programDay": 1,
+        "weekNote": "Deload",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-4-day-2",
+      "day": 20,
+      "name": "W4D2 - Bench Intensity + Chest/Triceps",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            },
+            {
+              "targetWeight": 165,
+              "targetReps": 6,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 145,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 145,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press Back-Off",
+          "sets": [
+            {
+              "targetWeight": 125,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 125,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Flat DB Flyes or Pec Deck",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Dips",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Skull Crushers",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Triceps Extensions",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 4,
+        "programDay": 2,
+        "weekNote": "Deload",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-4-day-3",
+      "day": 21,
+      "name": "W4D3 - Squat/Bench Heavy Practice + Lower Accessories",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 175,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Bench Press",
+          "sets": [
+            {
+              "targetWeight": 150,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 2,
+              "amrap": false
+            },
+            {
+              "targetWeight": 150,
+              "targetReps": 2,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Back Squat Back-Off",
+          "sets": [
+            {
+              "targetWeight": 155,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 155,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Weighted Lunges",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 4,
+        "programDay": 3,
+        "weekNote": "Deload",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-4-day-4",
+      "day": 22,
+      "name": "W4D4 - Pull Day / Upper Back",
+      "exercises": [
+        {
+          "name": "Pull-Ups",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Wide-Grip Lat Pulldowns",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Row",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Side Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Shrugs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Face Pulls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 20,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 4,
+        "programDay": 4,
+        "weekNote": "Deload",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-4-day-5",
+      "day": 23,
+      "name": "W4D5 - Squat Intensity + Posterior Chain",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 190,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 190,
+              "targetReps": 4,
+              "amrap": false
+            },
+            {
+              "targetWeight": 190,
+              "targetReps": 4,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Strict Press",
+          "sets": [
+            {
+              "targetWeight": 100,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 100,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Glute Ham Raises",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Good Mornings",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Hip Extensions / Hip Thrusts",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Single-Leg RDLs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 15,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Plank or Weighted Abs",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            },
+            {
+              "targetWeight": 0,
+              "targetReps": 0,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 4,
+        "programDay": 5,
+        "weekNote": "Deload",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    },
+    {
+      "id": "powerlifting-week-4-day-6",
+      "day": 24,
+      "name": "W4D6 - Heavy Squat + Deadlift Singles",
+      "exercises": [
+        {
+          "name": "Back Squat",
+          "sets": [
+            {
+              "targetWeight": 200,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 200,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 200,
+              "targetReps": 3,
+              "amrap": false
+            },
+            {
+              "targetWeight": 200,
+              "targetReps": 3,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Conventional Deadlift",
+          "sets": [
+            {
+              "targetWeight": 245,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 245,
+              "targetReps": 1,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Sumo Deadlift",
+          "sets": [
+            {
+              "targetWeight": 200,
+              "targetReps": 1,
+              "amrap": false
+            },
+            {
+              "targetWeight": 200,
+              "targetReps": 1,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Hamstring Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 10,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Barbell Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Dumbbell Hammer Curls",
+          "sets": [
+            {
+              "targetWeight": 0,
+              "targetReps": 12,
+              "amrap": false
+            }
+          ]
+        },
+        {
+          "name": "Optional Back-Off Deadlift",
+          "sets": [
+            {
+              "targetWeight": 190,
+              "targetReps": 5,
+              "amrap": false
+            },
+            {
+              "targetWeight": 190,
+              "targetReps": 5,
+              "amrap": false
+            }
+          ]
+        }
+      ],
+      "programMeta": {
+        "program": "6-Day Powerlifting",
+        "week": 4,
+        "programDay": 6,
+        "weekNote": "Deload",
+        "schedule": "4 weeks, 6 lifting days per week"
+      }
+    }
+  ]
+}
