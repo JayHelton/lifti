@@ -377,6 +377,8 @@ button {
 .exercise-prescription {
   font-size: 0.875rem;
   color: var(--text-muted);
+  white-space: normal;
+  line-height: 1.4;
 }
 
 .exercise-tag,

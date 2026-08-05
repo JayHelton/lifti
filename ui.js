@@ -310,7 +310,7 @@ export function renderExerciseItem(exercise, exerciseIndex, dayId, completed) {
       <input class="exercise-check" type="checkbox" id="${escapeAttr(checkboxId)}" data-action="toggle-exercise" data-exercise-id="${escapeAttr(id)}"${completed ? " checked" : ""} aria-label="Mark ${escapeAttr(exercise?.name || "exercise")} complete">
       <span class="exercise-body">
         <span class="exercise-name${completed ? " is-struck" : ""}">${escapeHtml(exercise?.name || "Exercise")}</span>
-        ${prescription ? `<span class="exercise-prescription">${escapeHtml(prescription)}</span>` : ""}
+        ${prescription ? `<span class="exercise-prescription">${formatMultiline(prescription)}</span>` : ""}
         ${hasAmrap ? `<span class="exercise-tag">AMRAP</span>` : ""}
         ${category && category !== "run" ? `<span class="exercise-category">${escapeHtml(category)}</span>` : ""}
       </span>
@@ -417,7 +417,7 @@ function renderHistoryRow(item) {
       </div>
       <div class="history-row-title">${escapeHtml(item.title)}</div>
       <div class="history-row-meta">${escapeHtml(item.subtitle)}</div>
-      ${item.prescription ? `<div class="history-row-prescription">${escapeHtml(item.prescription)}</div>` : ""}
+      ${item.prescription ? `<div class="history-row-prescription">${formatMultiline(item.prescription)}</div>` : ""}
     </div>
     <div class="history-row-actions">
       <button class="btn-overflow" type="button" data-action="delete-history" data-type="${escapeAttr(item.deleteType)}" data-id="${escapeAttr(item.id)}" aria-label="Delete ${escapeAttr(typeLabel)}">Delete</button>
@@ -693,6 +693,10 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function formatMultiline(value) {
+  return escapeHtml(value).replaceAll("\n", "<br>");
 }
 
 function escapeAttr(value) {
