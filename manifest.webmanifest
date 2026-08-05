@@ -1,13 +1,13 @@
 {
-  "name": "Lifti - Workout and Run Tracker",
+  "name": "Lifti - Workout Runner",
   "short_name": "Lifti",
-  "description": "A lightweight offline workout, run, and bodyweight tracker.",
+  "description": "A simple offline workout runner — check off exercises from your imported program.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0B0F10",
-  "theme_color": "#0B0F10",
+  "background_color": "#121416",
+  "theme_color": "#121416",
   "categories": ["fitness", "health", "productivity"],
   "icons": [
     {

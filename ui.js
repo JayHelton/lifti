@@ -1,161 +1,197 @@
+import {
+  stableDayId,
+  stableExerciseId,
+  formatPrescription as formatPrescriptionCanonical
+} from "./completions.js";
+
 let actions = {};
 let root;
 let bottomNav;
-let homeBack;
+let installButton;
+let keydownHandler = null;
+let lastActiveView = null;
 
 const VIEWS = [
-  { id: "home", label: "Home", icon: "H" },
-  { id: "workout", label: "Workout", icon: "W" },
-  { id: "bodyweight", label: "Bodyweight", icon: "BW" },
-  { id: "running", label: "Running", icon: "Run" },
-  { id: "history", label: "History", icon: "Log" }
+  { id: "workout", label: "Workout", icon: iconWorkout },
+  { id: "history", label: "History", icon: iconHistory },
+  { id: "settings", label: "Settings", icon: iconSettings }
 ];
 
+const ACTIVITY_TYPES = [
+  { id: "all", label: "All" },
+  { id: "completions", label: "Exercise completions" },
+  { id: "workouts", label: "Legacy workouts" },
+  { id: "runs", label: "Runs" },
+  { id: "bodyweight", label: "Bodyweight" }
+];
+
+const APP_VERSION = "2.0";
+
 export function initUI(nextActions) {
-  actions = nextActions;
+  actions = nextActions || {};
   root = document.getElementById("app");
   bottomNav = document.getElementById("bottom-nav");
-  homeBack = document.getElementById("home-back");
+  installButton = document.getElementById("install-button");
 
   bottomNav.addEventListener("click", (event) => {
     const button = event.target.closest("[data-view]");
     if (!button) return;
-    actions.selectView(button.dataset.view);
+    actions.selectView?.(button.dataset.view);
   });
-  homeBack.addEventListener("click", () => actions.selectView("home"));
+
+  if (installButton) {
+    installButton.addEventListener("click", () => actions.promptInstall?.());
+  }
 
   root.addEventListener("click", handleClick);
-  root.addEventListener("submit", handleSubmit);
   root.addEventListener("change", handleChange);
   root.addEventListener("input", handleInput);
+
+  keydownHandler = (event) => {
+    if (lastActiveView !== "workout") return;
+    if (isTypingTarget(event.target)) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      actions.previousDay?.();
+    }
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      actions.nextDay?.();
+    }
+  };
+  document.addEventListener("keydown", keydownHandler);
 }
 
-export function render(state) {
-  const activeView = VIEWS.some((view) => view.id === state.activeView) ? state.activeView : "home";
-  const template = state.templates.find((item) => Number(item.day) === Number(state.selectedDay));
+export function render(state = {}) {
+  const activeView = normalizeView(state.activeView);
+  lastActiveView = activeView;
+
   renderBottomNav(activeView);
-  homeBack.hidden = activeView === "home";
+  syncInstallButton(state);
+  syncHeaderProgram(state);
+  syncHeaderHeight();
 
-  if (activeView === "home") root.innerHTML = renderHomeView(state);
-  if (activeView === "workout") root.innerHTML = renderWorkoutView(state, template);
-  if (activeView === "bodyweight") root.innerHTML = renderBodyweightView(state);
-  if (activeView === "running") root.innerHTML = renderRunningView(state);
-  if (activeView === "history") root.innerHTML = renderHistoryView(state);
+  if (state.loading) {
+    root.innerHTML = renderLoading();
+    return;
+  }
 
-  root.insertAdjacentHTML("beforeend", renderExerciseDatalist(state));
-  drawBodyweightChart(state.bodyweight);
+  let screen = "";
+  if (activeView === "workout") screen = renderWorkoutScreen(state);
+  if (activeView === "history") screen = renderHistoryScreen(state);
+  if (activeView === "settings") screen = renderSettingsScreen(state);
+
+  root.innerHTML = `${screen}${renderToast(state)}${renderGlobalAlerts(state)}`;
 }
 
-window.liftiUpdateRunDisplay = (tracker, options = {}) => {
-  const distance = document.getElementById("run-distance-live");
-  const duration = document.getElementById("run-duration-live");
-  const pace = document.getElementById("run-pace-live");
-  const points = document.getElementById("run-points-live");
-  if (distance) distance.textContent = `${formatNumber(tracker.distance, 2)} mi`;
-  if (duration) duration.textContent = formatDuration(tracker.durationSeconds);
-  if (pace && options.paceChanged) pace.textContent = formatPace(tracker.averagePace);
-  if (points) points.textContent = `${tracker.locations?.length || 0} points`;
-};
+function normalizeView(view) {
+  return VIEWS.some((item) => item.id === view) ? view : "workout";
+}
+
+function syncInstallButton(state) {
+  if (!installButton) return;
+  const show = Boolean(state.canInstall);
+  installButton.hidden = !show;
+}
+
+function syncHeaderProgram(state) {
+  const el = document.getElementById("header-program");
+  if (!el) return;
+  const settings = state.settings || {};
+  const templates = Array.isArray(state.templates) ? state.templates : [];
+  const metaProgram = templates.find((template) => template?.programMeta?.program)?.programMeta?.program;
+  const name = settings.programName || settings.program || metaProgram || "";
+  el.textContent = name;
+  el.hidden = !name;
+}
+
+function syncHeaderHeight() {
+  const header = document.querySelector(".app-header");
+  if (!header) return;
+  document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+}
+
+function renderLoading() {
+  return `<section class="screen" aria-busy="true"><p class="empty">Loading…</p></section>`;
+}
+
+function renderToast(state) {
+  if (!state.toast) return "";
+  return `<div class="toast-region" role="status" aria-live="polite" aria-atomic="true">${escapeHtml(state.toast)}</div>`;
+}
+
+function renderGlobalAlerts(state) {
+  if (!state.persistenceError) return "";
+  return `<div class="banner banner-danger" role="alert">${escapeHtml(state.persistenceError)}</div>`;
+}
 
 function renderBottomNav(activeView) {
   bottomNav.innerHTML = VIEWS.map((view) => {
     const active = view.id === activeView ? " active" : "";
-    return `<button class="dock-item${active}" type="button" data-view="${view.id}" aria-label="${view.label}">
-      <span class="dock-icon">${view.icon}</span>
-      <span class="dock-label">${view.label}</span>
+    return `<button class="nav-item${active}" type="button" data-view="${view.id}" aria-current="${view.id === activeView ? "page" : "false"}">
+      <span class="nav-icon" aria-hidden="true">${view.icon()}</span>
+      <span class="nav-label">${view.label}</span>
     </button>`;
   }).join("");
 }
 
 function handleClick(event) {
   const button = event.target.closest("[data-action]");
-  if (!button) return;
+  if (!button || button.disabled) return;
   const { action } = button.dataset;
 
-  if (action === "select-day") actions.selectDay(button.dataset.day);
-  if (action === "go-view") actions.selectView(button.dataset.view);
-  if (action === "start-session") actions.startSession(button.dataset.templateId);
-  if (action === "resume-session") document.getElementById("active-workout")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (action === "discard-active" && confirm("Discard the active workout?")) actions.discardActive();
-  if (action === "conflict-start") actions.discardActiveAndStart();
-  if (action === "conflict-cancel") actions.cancelConflict();
-  if (action === "finish-session") actions.finishSession();
-  if (action === "remove-exercise" && confirm("Remove this exercise from the template?")) {
-    actions.removeExercise(button.dataset.templateId, Number(button.dataset.exerciseIndex));
+  if (action === "previous-day") actions.previousDay?.();
+  if (action === "next-day") actions.nextDay?.();
+  if (action === "clear-filters") actions.clearHistoryFilters?.();
+  if (action === "toggle-filters") toggleFilterPanel(button);
+  if (action === "delete-history") {
+    const label = button.dataset.type || "item";
+    if (confirm(`Delete this ${label.toLowerCase()} from history?`)) {
+      actions.deleteHistoryItem?.(button.dataset.type, button.dataset.id);
+    }
   }
-  if (action === "add-set") actions.addSet(button.dataset.templateId, Number(button.dataset.exerciseIndex));
-  if (action === "remove-set") {
-    actions.removeSet(button.dataset.templateId, Number(button.dataset.exerciseIndex), Number(button.dataset.setIndex));
+  if (action === "export-program") actions.exportActiveProgram?.();
+  if (action === "export-backup") actions.exportBackup?.();
+  if (action === "import-program-trigger") root.querySelector("#import-program-file")?.click();
+  if (action === "import-backup-trigger") root.querySelector("#import-backup-file")?.click();
+  if (action === "clear-data" && confirm("Clear all local Lifti data? This cannot be undone.")) {
+    actions.clearLocalData?.();
   }
-  if (action === "delete-bodyweight" && confirm("Delete this bodyweight entry?")) actions.deleteBodyweight(button.dataset.id);
-  if (action === "delete-run" && confirm("Delete this run?")) actions.deleteRun(button.dataset.id);
-  if (action === "delete-history" && confirm(`Delete this ${button.dataset.type.toLowerCase()} history item?`)) {
-    actions.deleteHistoryItem(button.dataset.type, button.dataset.id);
-  }
-  if (action === "history-toggle") actions.setOpenHistory(button.dataset.id);
-  if (action === "start-run") actions.startRun(button.dataset.gps === "true");
-  if (action === "finish-run") actions.finishRun();
-  if (action === "discard-run" && confirm("Discard this run?")) actions.discardRun();
-  if (action === "export-backup") actions.exportBackup();
-  if (action === "import-trigger") root.querySelector("#import-file")?.click();
+  if (action === "prompt-install") actions.promptInstall?.();
+  if (action === "import-program-cta") root.querySelector("#import-program-file")?.click();
+  if (action === "set-activity-type") actions.setHistoryFilter?.({ activityType: button.dataset.activityType });
 }
 
-function handleSubmit(event) {
-  const form = event.target.closest("form[data-action]");
-  if (!form) return;
-  event.preventDefault();
-  const data = Object.fromEntries(new FormData(form).entries());
-  const action = form.dataset.action;
-
-  if (action === "add-exercise") {
-    actions.addExercise(data.templateId, data.exerciseName);
-    form.reset();
-  }
-  if (action === "add-template-run") {
-    actions.addTemplateRun(data);
-    form.reset();
-  }
-  if (action === "add-session-run") {
-    actions.addSessionRun(data);
-    form.reset();
-  }
-  if (action === "add-bodyweight") {
-    actions.addBodyweight(data.date, data.weight);
-    form.reset();
-  }
-  if (action === "add-manual-run") {
-    actions.addManualRun(data);
-    form.reset();
-  }
-  if (action === "apply-531") {
-    data.warmups = form.elements.warmups.checked;
-    data.firstSetLast = form.elements.firstSetLast.checked;
-    actions.apply531(data);
-  }
-  if (action === "apply-stronglifts") actions.applyStrongLifts(data);
-  if (action === "apply-powerlifting") actions.applyPowerlifting(data);
+function toggleFilterPanel(button) {
+  const panel = root.querySelector("#history-filters-panel");
+  if (!panel) return;
+  const open = panel.hidden;
+  panel.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
 }
 
 function handleChange(event) {
   const input = event.target;
   const bind = input.dataset.bind;
+  const action = input.dataset.action;
+
+  if (action === "toggle-exercise") {
+    actions.toggleExerciseCompletion?.(input.dataset.exerciseId);
+    return;
+  }
+
   if (!bind) return;
 
-  if (bind === "template-name") actions.updateTemplateName(input.dataset.templateId, input.value);
-  if (bind === "exercise-name") actions.updateExerciseName(input.dataset.templateId, Number(input.dataset.exerciseIndex), input.value);
-  if (bind === "template-set") {
-    actions.updateTemplateSet(
-      input.dataset.templateId,
-      Number(input.dataset.exerciseIndex),
-      Number(input.dataset.setIndex),
-      input.dataset.field,
-      input.type === "checkbox" ? input.checked : input.value
-    );
+  if (bind === "history-filter") {
+    actions.setHistoryFilter?.({ [input.name]: input.type === "checkbox" ? input.checked : input.value });
   }
-  if (bind === "bodyweight") actions.updateBodyweight(input.dataset.id, input.dataset.field, input.value);
-  if (bind === "import-file") {
-    if (input.files?.[0] && confirm("Importing overwrites the local Lifti database. Continue?")) {
-      actions.importBackup(input.files[0]);
+  if (bind === "import-program") {
+    if (input.files?.[0]) actions.replaceProgram?.(input.files[0]);
+    input.value = "";
+  }
+  if (bind === "import-backup") {
+    if (input.files?.[0] && confirm("Importing a backup may overwrite local data. Continue?")) {
+      actions.importBackup?.(input.files[0]);
     }
     input.value = "";
   }
@@ -163,765 +199,446 @@ function handleChange(event) {
 
 function handleInput(event) {
   const input = event.target;
-  const bind = input.dataset.bind;
-  if (bind === "session-set") {
-    actions.updateSessionSet(
-      Number(input.dataset.exerciseIndex),
-      Number(input.dataset.setIndex),
-      input.dataset.field,
-      input.type === "checkbox" ? input.checked : input.value
-    );
-  }
-  if (bind === "run-tracker") actions.updateRunTracker(input.dataset.field, input.value);
+  if (input.dataset.bind !== "history-filter" || input.name !== "query") return;
+  actions.setHistoryFilter?.({ query: input.value });
 }
 
-function renderHomeView(state) {
-  const currentWeight = state.bodyweight[0];
-  const lastWorkout = state.sessions.find((session) => session.status === "finished");
-  const lastRun = state.runs[0];
+export function renderWorkoutScreen(state) {
+  const templates = Array.isArray(state.templates) ? state.templates : [];
+  const sorted = sortTemplates(templates);
 
-  return `<section class="screen">
-    <div class="section-head">
-      <div>
-        <div class="section-kicker">Home</div>
-        <h2>Overview</h2>
-        <p>Your latest training, running, and bodyweight status.</p>
+  if (!sorted.length) {
+    return `<section class="screen workout-screen">
+      <div class="empty-state">
+        <h2 class="empty-title">No program loaded</h2>
+        <p class="empty-text">Import a training program to start checking off exercises day by day.</p>
+        <button class="btn btn-primary" type="button" data-action="import-program-cta">Import Program</button>
+        <input class="sr-only" id="import-program-file" type="file" accept="application/json,.json" data-bind="import-program">
       </div>
-    </div>
-    <div class="stack">
-      <button class="home-card" type="button" data-action="go-view" data-view="bodyweight">
-        <span class="metric-label">Current Bodyweight</span>
-        <span class="home-value">${currentWeight ? `${formatNumber(currentWeight.weight, 1)} lb` : "None"}</span>
-        <span class="row-subtitle">${currentWeight ? formatDate(currentWeight.date) : "Add an entry"}</span>
-      </button>
-      <button class="home-card" type="button" data-action="go-view" data-view="workout">
-        <span class="metric-label">Last Workout</span>
-        <span class="home-value">${lastWorkout ? escapeHtml(lastWorkout.templateName) : "None"}</span>
-        <span class="row-subtitle">${lastWorkout ? `${formatDate(lastWorkout.endedAt || lastWorkout.startedAt)} - ${formatDuration(lastWorkout.durationSeconds || 0)}` : "Start a workout"}</span>
-      </button>
-      <button class="home-card" type="button" data-action="go-view" data-view="running">
-        <span class="metric-label">Last Run Distance</span>
-        <span class="home-value">${lastRun ? `${formatNumber(lastRun.distance, 2)} mi` : "None"}</span>
-        <span class="row-subtitle">${lastRun ? `${formatDate(lastRun.startTime)} - ${formatPace(lastRun.averagePace)}` : "Log a run"}</span>
-      </button>
-      <div class="button-row">
-        <button class="btn primary" type="button" data-action="go-view" data-view="workout">Workout</button>
-        <button class="btn" type="button" data-action="go-view" data-view="bodyweight">Bodyweight</button>
-        <button class="btn" type="button" data-action="go-view" data-view="running">Running</button>
-      </div>
-    </div>
-  </section>`;
-}
-
-function renderWorkoutView(state, template) {
-  if (state.activeSession) {
-    return `<section class="screen">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Workout</div>
-          <h2>Active Workout</h2>
-          <p>Log sets here. The template returns after this workout is saved or discarded.</p>
-        </div>
-      </div>
-      ${renderConflict(state)}
-      ${renderActiveSession(state)}
     </section>`;
   }
 
-  return `<section class="screen">
-    <div class="section-head">
-      <div>
-        <div class="section-kicker">Workout</div>
-        <h2>${template ? escapeHtml(template.name) : "Select a Day"}</h2>
-        <p>Pick a training day, edit its template, and run one active workout at a time.</p>
-      </div>
-    </div>
-    ${renderDaySelector(state)}
-    ${renderWorkoutDashboard(state, template)}
-    ${renderConflict(state)}
-    ${renderActiveSession(state)}
-    ${renderTemplateEditor(state, template)}
-    ${renderPrograms(state)}
-  </section>`;
-}
+  const selectedDay = resolveSelectedDay(state, sorted);
+  const dayIndex = sorted.findIndex((item) => Number(item.day) === selectedDay);
+  const template = sorted[dayIndex] ?? sorted[0];
 
-function renderDaySelector(state) {
-  return `<div class="day-strip" aria-label="Workout day selector">
-    ${state.templates.map((template) => {
-      const day = Number(template.day);
-      const active = Number(state.selectedDay) === day ? " active" : "";
-      return `<button class="day-pill${active}" type="button" data-action="select-day" data-day="${escapeAttr(day)}" title="${escapeAttr(template.name)}">
-        <span class="day-label">${escapeHtml(templateDayLabel(template))}</span>
-        <span class="day-name">${escapeHtml(template.name)}</span>
-      </button>`;
-    }).join("")}
-  </div>`;
-}
-
-function templateDayLabel(template) {
-  if (template?.programMeta?.week && template?.programMeta?.programDay) {
-    return `W${template.programMeta.week}D${template.programMeta.programDay}`;
+  if (!template) {
+    return `<section class="screen workout-screen"><div class="empty-state"><p class="empty-text">No training days found.</p></div></section>`;
   }
-  return `Day ${template?.day || ""}`;
-}
 
-function renderWorkoutDashboard(state, template) {
-  const active = state.activeSession;
-  const program = template?.programMeta?.program || state.settings.program || "Custom";
-  const cycle = template?.programMeta?.cycle || state.settings.cycle;
-  const week = template?.programMeta?.week || state.settings.week;
-  const programDay = template?.programMeta?.programDay;
-  const weekNote = template?.programMeta?.weekNote;
-  const selectedActive = active && active.templateId === template?.id;
-  const buttonText = active ? (selectedActive ? "Resume Workout" : "Active Workout Running") : "Start Workout";
-  const buttonAction = selectedActive ? "resume-session" : "start-session";
+  const exercises = Array.isArray(template.exercises) ? template.exercises : [];
+  const completions = Array.isArray(state.completions) ? state.completions : [];
+  const completedIds = completedExerciseIds(completions, template);
 
-  return `<div class="card stack">
-    <div>
-      <div class="template-title">${escapeHtml(template?.name || "No template")}</div>
-      <div class="meta-row">
-        <span>${escapeHtml(templateDayLabel(template))}</span>
-        <span>${escapeHtml(program)}</span>
-        ${cycle ? `<span>Cycle ${escapeHtml(cycle)}</span>` : ""}
-        ${week ? `<span>Week ${escapeHtml(week)}</span>` : ""}
-        ${programDay ? `<span>Day ${escapeHtml(programDay)}</span>` : ""}
-        ${weekNote ? `<span>${escapeHtml(weekNote)}</span>` : ""}
-      </div>
-    </div>
-    <div class="button-row">
-      <button class="btn primary" type="button" data-action="${buttonAction}" data-template-id="${escapeAttr(template?.id || "")}">${buttonText}</button>
-      ${active ? `<button class="btn danger" type="button" data-action="discard-active">Discard Active</button>` : ""}
-    </div>
-  </div>`;
-}
-
-function renderConflict(state) {
-  if (!state.sessionConflict || !state.activeSession) return "";
-  return `<div class="session-banner conflict">
-    <div>
-      <div class="row-title">One workout is already active</div>
-      <div class="row-subtitle">${escapeHtml(state.activeSession.templateName)}</div>
-    </div>
-    <div class="button-row">
-      <button class="btn danger" type="button" data-action="conflict-start">Discard and Start</button>
-      <button class="btn" type="button" data-action="conflict-cancel">Cancel</button>
-    </div>
-  </div>`;
-}
-
-function renderActiveSession(state) {
-  const session = state.activeSession;
-  if (!session) return "";
-  return `<div class="stack" id="active-workout">
-    <div class="section-head inner-head">
-      <div>
-        <div class="section-kicker">Active</div>
-        <h2>${escapeHtml(session.templateName)}</h2>
-      </div>
-      <span class="pill blue">${formatDuration(elapsedSeconds(session.startedAt))}</span>
-    </div>
-    ${(session.exercises || []).map((exercise, exerciseIndex) => renderSessionExercise(exercise, exerciseIndex)).join("")}
-    ${renderAddSessionRunForm()}
-    <div class="card compact">
-      <div class="button-row">
-        <button class="btn primary" type="button" data-action="finish-session">Save Workout</button>
-        <button class="btn danger" type="button" data-action="discard-active">Discard</button>
-      </div>
-    </div>
-  </div>`;
-}
-
-function renderAddSessionRunForm() {
-  return `<form class="card compact stack" data-action="add-session-run">
-    <div class="row-title">Add Run</div>
-    <label class="field">
-      <span class="field-label">Name</span>
-      <input class="input" name="runName" list="exercise-library" placeholder="Easy Run">
-    </label>
-    <div class="two-col">
-      <label class="field"><span class="field-label">Distance (mi)</span><input class="input" type="number" step="0.01" name="distance" placeholder="Optional"></label>
-      <label class="field"><span class="field-label">Time</span><input class="input" name="duration" placeholder="Optional, e.g. 30:00"></label>
-    </div>
-    <button class="btn" type="submit">Add Run</button>
-  </form>`;
-}
-
-function renderSessionExercise(exercise, exerciseIndex) {
-  if (isRunExercise(exercise)) return renderSessionRun(exercise, exerciseIndex);
-  return `<div class="exercise">
-    <div class="exercise-head">
-      <div class="row-title">${escapeHtml(exercise.name)}</div>
-    </div>
-    <div class="set-grid session head">
-      <div>Target</div><div>Weight</div><div>Reps</div><div>Done</div>
-    </div>
-    ${(exercise.sets || []).map((set, setIndex) => `<div class="session-set">
-      <div class="set-grid session">
-        <div class="set-target">${formatSetTarget(set)}</div>
-        <input class="input" type="number" inputmode="decimal" data-bind="session-set" data-field="actualWeight" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(set.actualWeight)}" aria-label="Actual weight">
-        <input class="input" type="number" inputmode="numeric" data-bind="session-set" data-field="actualReps" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(set.actualReps)}" aria-label="Actual reps">
-        <input class="check" type="checkbox" data-bind="session-set" data-field="completed" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" ${set.completed ? "checked" : ""} aria-label="Completed">
-      </div>
-      <details class="set-notes" ${set.notes ? "open" : ""}>
-        <summary>Notes</summary>
-        <textarea class="input" data-bind="session-set" data-field="notes" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" placeholder="Set notes">${escapeHtml(set.notes || "")}</textarea>
-      </details>
-    </div>`).join("")}
-  </div>`;
-}
-
-function renderSessionRun(exercise, exerciseIndex) {
-  return `<div class="exercise run-exercise">
-    <div class="exercise-head">
-      <div class="row-title">${escapeHtml(exercise.name)}</div>
-      <span class="pill blue">Run</span>
-    </div>
-    <div class="set-grid session run head">
-      <div>Target</div><div>Distance</div><div>Time</div><div>Done</div>
-    </div>
-    ${(exercise.sets || []).map((set, setIndex) => `<div class="session-set">
-      <div class="set-grid session run">
-        <div class="set-target">${formatRunTarget(set)}</div>
-        <input class="input" type="number" step="0.01" inputmode="decimal" data-bind="session-set" data-field="actualDistance" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(formatDistanceInput(set.actualDistance))}" aria-label="Actual distance">
-        <input class="input" data-bind="session-set" data-field="actualDurationSeconds" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(formatDurationInput(set.actualDurationSeconds))}" placeholder="30:00" aria-label="Actual time">
-        <input class="check" type="checkbox" data-bind="session-set" data-field="completed" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" ${set.completed ? "checked" : ""} aria-label="Completed">
-      </div>
-      <details class="set-notes" ${set.notes ? "open" : ""}>
-        <summary>Notes</summary>
-        <textarea class="input" data-bind="session-set" data-field="notes" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" placeholder="Run notes">${escapeHtml(set.notes || "")}</textarea>
-      </details>
-    </div>`).join("")}
-  </div>`;
-}
-
-function renderTemplateEditor(state, template) {
-  if (!template) return "";
-  return `<details class="details-panel" open>
-    <summary>
-      <div>
-        <div class="section-kicker">Template</div>
-        <div class="row-title">${escapeHtml(templateDayLabel(template))}</div>
-      </div>
-      <span class="chevron">Open</span>
-    </summary>
-    <div class="details-content stack">
-      <div class="card compact">
-        <label class="field">
-          <span class="field-label">Name</span>
-          <input class="inline-input template-title" data-bind="template-name" data-template-id="${escapeAttr(template.id)}" value="${escapeAttr(template.name)}">
-        </label>
-      </div>
-      ${(template.exercises || []).map((exercise, exerciseIndex) => renderTemplateExercise(template, exercise, exerciseIndex)).join("")}
-      <form class="card compact stack" data-action="add-exercise">
-        <input type="hidden" name="templateId" value="${escapeAttr(template.id)}">
-        <label class="field">
-          <span class="field-label">Add Exercise</span>
-          <input class="input" name="exerciseName" list="exercise-library" placeholder="Exercise name">
-        </label>
-        <button class="btn" type="submit">Add</button>
-      </form>
-      <form class="card compact stack" data-action="add-template-run">
-        <input type="hidden" name="templateId" value="${escapeAttr(template.id)}">
-        <div class="row-title">Add Run</div>
-        <label class="field">
-          <span class="field-label">Name</span>
-          <input class="input" name="runName" list="exercise-library" placeholder="Easy Run">
-        </label>
-        <div class="two-col">
-          <label class="field"><span class="field-label">Distance (mi)</span><input class="input" type="number" step="0.01" name="distance" placeholder="Optional"></label>
-          <label class="field"><span class="field-label">Time</span><input class="input" name="duration" placeholder="Optional, e.g. 30:00"></label>
-        </div>
-        <button class="btn" type="submit">Add Run</button>
-      </form>
-    </div>
-  </details>`;
-}
-
-function renderTemplateExercise(template, exercise, exerciseIndex) {
-  if (isRunExercise(exercise)) return renderTemplateRun(template, exercise, exerciseIndex);
-  return `<div class="exercise">
-    <div class="exercise-head">
-      <input class="inline-input" data-bind="exercise-name" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}" value="${escapeAttr(exercise.name)}" list="exercise-library" aria-label="Exercise name">
-      <button class="btn icon danger" type="button" data-action="remove-exercise" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}" aria-label="Remove exercise">x</button>
-    </div>
-    <div class="set-grid head">
-      <div>Weight</div><div>Reps</div><div>AMRAP</div><div></div>
-    </div>
-    ${(exercise.sets || []).map((set, setIndex) => `<div class="set-grid">
-      <input class="input" type="number" inputmode="decimal" data-bind="template-set" data-template-id="${escapeAttr(template.id)}" data-field="targetWeight" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(set.targetWeight)}" aria-label="Target weight">
-      <input class="input" type="number" inputmode="numeric" data-bind="template-set" data-template-id="${escapeAttr(template.id)}" data-field="targetReps" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(set.targetReps)}" aria-label="Target reps">
-      <input class="check" type="checkbox" data-bind="template-set" data-template-id="${escapeAttr(template.id)}" data-field="amrap" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" ${set.amrap ? "checked" : ""} aria-label="AMRAP">
-      <button class="btn icon" type="button" data-action="remove-set" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" aria-label="Remove set">-</button>
-    </div>`).join("")}
-    <div class="button-row" style="padding:10px">
-      <button class="btn sm" type="button" data-action="add-set" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}">Add Set</button>
-    </div>
-  </div>`;
-}
-
-function renderTemplateRun(template, exercise, exerciseIndex) {
-  return `<div class="exercise run-exercise">
-    <div class="exercise-head">
-      <input class="inline-input" data-bind="exercise-name" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}" value="${escapeAttr(exercise.name)}" list="exercise-library" aria-label="Run name">
-      <span class="pill blue">Run</span>
-      <button class="btn icon danger" type="button" data-action="remove-exercise" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}" aria-label="Remove run">x</button>
-    </div>
-    <div class="set-grid run head">
-      <div>Distance</div><div>Time</div><div></div>
-    </div>
-    ${(exercise.sets || []).map((set, setIndex) => `<div class="set-grid run">
-      <input class="input" type="number" step="0.01" inputmode="decimal" data-bind="template-set" data-template-id="${escapeAttr(template.id)}" data-field="targetDistance" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(formatDistanceInput(set.targetDistance))}" placeholder="Optional" aria-label="Target distance">
-      <input class="input" data-bind="template-set" data-template-id="${escapeAttr(template.id)}" data-field="targetDurationSeconds" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" value="${escapeAttr(formatDurationInput(set.targetDurationSeconds))}" placeholder="Optional" aria-label="Target time">
-      <button class="btn icon" type="button" data-action="remove-set" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}" data-set-index="${setIndex}" aria-label="Remove run target">-</button>
-    </div>`).join("")}
-    <div class="button-row" style="padding:10px">
-      <button class="btn sm" type="button" data-action="add-set" data-template-id="${escapeAttr(template.id)}" data-exercise-index="${exerciseIndex}">Add Run Target</button>
-    </div>
-  </div>`;
-}
-
-function renderBodyweightView(state) {
-  const current = state.bodyweight[0];
-  const trend7 = weightTrend(state.bodyweight, 7);
-  const trend30 = weightTrend(state.bodyweight, 30);
-  const today = new Date().toISOString().slice(0, 10);
-  return `<section class="screen">
-    <div class="section-head">
-      <div>
-        <div class="section-kicker">Bodyweight</div>
-        <h2>${current ? `${formatNumber(current.weight, 1)} lb` : "No Entries"}</h2>
-        <p>Track bodyweight locally with editable entries and trend charting.</p>
-      </div>
-    </div>
-    <div class="stack">
-      <div class="metric-grid">
-        <div class="metric"><div class="metric-label">Current</div><div class="metric-value">${current ? `${formatNumber(current.weight, 1)} lb` : "None"}</div></div>
-        <div class="metric"><div class="metric-label">7 Day</div><div class="metric-value">${formatTrend(trend7)}</div></div>
-        <div class="metric"><div class="metric-label">30 Day</div><div class="metric-value">${formatTrend(trend30)}</div></div>
-      </div>
-      <div class="chart-wrap"><canvas id="bodyweight-chart" width="720" height="260" aria-label="Bodyweight chart"></canvas></div>
-      <form class="card compact stack" data-action="add-bodyweight">
-        <label class="field"><span class="field-label">Date</span><input class="input" type="date" name="date" value="${today}"></label>
-        <label class="field"><span class="field-label">Weight</span><input class="input" type="number" step="0.1" inputmode="decimal" name="weight" placeholder="192.4"></label>
-        <button class="btn primary" type="submit">Save</button>
-      </form>
-      <div class="bodyweight-list">${state.bodyweight.length ? state.bodyweight.map(renderBodyweightRow).join("") : `<div class="empty">No bodyweight entries.</div>`}</div>
-    </div>
+  return `<section class="screen workout-screen">
+    ${renderDaySelector(state, sorted, selectedDay)}
+    ${renderDaySummary(template, exercises, completedIds, state)}
+    ${exercises.length
+      ? renderExerciseChecklist(template, exercises, completedIds)
+      : `<div class="empty-state compact"><p class="empty-text">No exercises for this day.</p></div>`}
   </section>`;
 }
 
-function renderBodyweightRow(item) {
-  return `<div class="list-row">
-    <div class="stack tight">
-      <input class="input" type="date" data-bind="bodyweight" data-field="date" data-id="${escapeAttr(item.id)}" value="${escapeAttr(item.date)}">
-      <input class="input" type="number" step="0.1" data-bind="bodyweight" data-field="weight" data-id="${escapeAttr(item.id)}" value="${escapeAttr(item.weight)}">
-    </div>
-    <button class="btn icon danger" type="button" data-action="delete-bodyweight" data-id="${escapeAttr(item.id)}" aria-label="Delete bodyweight">x</button>
-  </div>`;
-}
+export function renderDaySelector(state, templates, selectedDay) {
+  const days = templates ?? sortTemplates(state.templates || []);
+  const total = days.length;
+  const currentIndex = Math.max(0, days.findIndex((item) => Number(item.day) === Number(selectedDay)));
+  const current = days[currentIndex] || days[0];
+  const atFirst = currentIndex <= 0;
+  const atLast = currentIndex >= total - 1;
+  const progress = total > 1 ? ((currentIndex + 1) / total) * 100 : 100;
 
-function renderRunningView(state) {
-  const tracker = state.runTracker;
-  const today = new Date().toISOString().slice(0, 10);
-  return `<section class="screen">
-    <div class="section-head">
-      <div>
-        <div class="section-kicker">Running</div>
-        <h2>${tracker?.active ? "Run In Progress" : "Run Tracker"}</h2>
-        <p>Track a run with GPS when available, or log distance manually.</p>
-      </div>
-    </div>
-    <div class="stack">
-      ${tracker?.active ? renderRunTracker(tracker) : renderRunStart()}
-      <form class="card compact stack" data-action="add-manual-run">
-        <div class="row-title">Manual Run</div>
-        <label class="field"><span class="field-label">Date</span><input class="input" type="date" name="date" value="${today}"></label>
-        <label class="field"><span class="field-label">Distance</span><input class="input" type="number" step="0.01" name="distance" placeholder="3.10"></label>
-        <label class="field"><span class="field-label">Duration</span><input class="input" name="duration" placeholder="28:45"></label>
-        <label class="field"><span class="field-label">Notes</span><input class="input" name="notes" placeholder="Optional"></label>
-        <button class="btn" type="submit">Add Run</button>
-      </form>
-      <div class="run-list">${state.runs.length ? state.runs.map(renderRunRow).join("") : `<div class="empty">No runs logged.</div>`}</div>
-    </div>
-  </section>`;
-}
-
-function renderRunStart() {
-  return `<div class="card compact stack">
-    <div class="button-row">
-      <button class="btn primary" type="button" data-action="start-run" data-gps="true">Start GPS Run</button>
-      <button class="btn" type="button" data-action="start-run" data-gps="false">Start Manual Run</button>
-    </div>
-    <div class="row-subtitle">GPS requires location permission and a secure browser context such as localhost or HTTPS.</div>
-  </div>`;
-}
-
-function renderRunTracker(tracker) {
-  return `<div class="card stack">
-    <div class="run-live">
-      <div><div class="metric-label">Distance</div><div class="big" id="run-distance-live">${formatNumber(tracker.distance, 2)} mi</div></div>
-      <div><div class="metric-label">Time</div><div class="big" id="run-duration-live">${formatDuration(tracker.durationSeconds)}</div></div>
-      <div><div class="metric-label">Pace</div><div class="big" id="run-pace-live">${formatPace(tracker.averagePace)}</div></div>
-    </div>
-    <div class="pill-row">
-      <span class="pill ${tracker.gpsEnabled ? "blue" : ""}">${escapeHtml(tracker.gpsStatus || (tracker.gpsEnabled ? "GPS starting" : "Manual distance"))}</span>
-      ${tracker.gpsEnabled ? `<span class="pill" id="run-points-live">${tracker.locations?.length || 0} points</span>` : ""}
-    </div>
-    ${tracker.gpsEnabled ? "" : `<label class="field"><span class="field-label">Distance</span><input class="input" type="number" step="0.01" data-bind="run-tracker" data-field="distance" value="${escapeAttr(tracker.distance || "")}"></label>`}
-    ${tracker.error ? `<div class="pill danger">${escapeHtml(tracker.error)}</div>` : ""}
-    <label class="field"><span class="field-label">Notes</span><input class="input" data-bind="run-tracker" data-field="notes" value="${escapeAttr(tracker.notes || "")}"></label>
-    <div class="button-row">
-      <button class="btn primary" type="button" data-action="finish-run">Finish</button>
-      <button class="btn danger" type="button" data-action="discard-run">Discard</button>
-    </div>
-  </div>`;
-}
-
-function renderRunRow(run) {
-  return `<div class="list-row">
-    <div>
-      <div class="row-title">${formatDate(run.startTime)} - ${formatNumber(run.distance, 2)} mi</div>
-      <div class="row-subtitle">${formatDuration(run.durationSeconds)} - ${formatPace(run.averagePace)}${run.gpsEnabled ? " - GPS" : ""}</div>
-      ${run.notes ? `<div class="row-subtitle">${escapeHtml(run.notes)}</div>` : ""}
-    </div>
-    <button class="btn icon danger" type="button" data-action="delete-run" data-id="${escapeAttr(run.id)}" aria-label="Delete run">x</button>
-  </div>`;
-}
-
-function renderHistoryView(state) {
-  const activity = buildActivityLog(state);
-  return `<section class="screen">
-    <div class="section-head">
-      <div>
-        <div class="section-kicker">History</div>
-        <h2>Activity Log</h2>
-        <p>Every workout, run, and bodyweight entry in one chronological log.</p>
-      </div>
-    </div>
-    <div class="stack">
-      ${renderStats(state)}
-      <div class="history-list">
-        ${activity.length ? activity.map((item) => renderActivityItem(item, state.openHistoryId === item.id)).join("") : `<div class="empty">No activity logged.</div>`}
-      </div>
-      ${renderBackup(state)}
-    </div>
-  </section>`;
-}
-
-function buildActivityLog(state) {
-  const workouts = state.sessions.filter((session) => session.status === "finished").map((session) => ({
-    id: session.id,
-    type: "Workout",
-    when: session.endedAt || session.startedAt,
-    title: session.templateName,
-    subtitle: `${formatDuration(session.durationSeconds || 0)} - ${session.prs?.length || 0} PR`,
-    session
-  }));
-  const runs = state.runs.map((run) => ({
-    id: run.id,
-    type: "Run",
-    when: run.endTime || run.startTime,
-    title: `${formatNumber(run.distance, 2)} mi`,
-    subtitle: `${formatDuration(run.durationSeconds)} - ${formatPace(run.averagePace)}${run.gpsEnabled ? " - GPS" : ""}`,
-    run
-  }));
-  const bodyweight = state.bodyweight.map((entry) => ({
-    id: entry.id,
-    type: "Bodyweight",
-    when: entry.date,
-    title: `${formatNumber(entry.weight, 1)} lb`,
-    subtitle: "Bodyweight entry",
-    entry
-  }));
-  return [...workouts, ...runs, ...bodyweight].sort((a, b) => new Date(b.when).getTime() - new Date(a.when).getTime());
-}
-
-function renderActivityItem(item, open) {
-  return `<div class="history-item">
-    <div class="history-item-head">
-      <button class="history-toggle" type="button" data-action="history-toggle" data-id="${escapeAttr(item.id)}">
-        <div>
-          <div class="meta-row"><span class="pill accent">${escapeHtml(item.type)}</span><span>${formatDate(item.when)}</span></div>
-          <div class="row-title">${escapeHtml(item.title)}</div>
-          <div class="row-subtitle">${escapeHtml(item.subtitle)}</div>
-        </div>
-        <span class="chevron">${open ? "Close" : "Open"}</span>
+  return `<div class="day-selector" role="navigation" aria-label="Training day">
+    <div class="day-selector-row">
+      <button class="day-nav-btn" type="button" data-action="previous-day" aria-label="Previous day"${atFirst ? " disabled" : ""}>
+        <span aria-hidden="true">${iconChevronLeft()}</span>
+        <span class="day-nav-text">Previous</span>
       </button>
-      <button class="btn icon danger history-delete" type="button" data-action="delete-history" data-id="${escapeAttr(item.id)}" data-type="${escapeAttr(item.type)}" aria-label="Delete ${escapeAttr(item.type)} history item">x</button>
-    </div>
-    ${open ? renderActivityDetail(item) : ""}
-  </div>`;
-}
-
-function renderActivityDetail(item) {
-  if (item.session) {
-    const session = item.session;
-    return `<div class="history-detail stack">
-      ${(session.exercises || []).map((exercise) => `<div>
-        <div class="row-title">${escapeHtml(exercise.name)}</div>
-        <div class="meta-row">${renderCompletedSessionSets(exercise)}</div>
-      </div>`).join("")}
-      ${session.prs?.length ? `<div class="pr-list">${session.prs.map(renderPR).join("")}</div>` : ""}
-    </div>`;
-  }
-  if (item.run) {
-    return `<div class="history-detail stack">
-      <div class="meta-row">
-        <span class="pill">${formatNumber(item.run.distance, 2)} mi</span>
-        <span class="pill">${formatDuration(item.run.durationSeconds)}</span>
-        <span class="pill">${formatPace(item.run.averagePace)}</span>
-        ${item.run.gpsEnabled ? `<span class="pill blue">${item.run.locations?.length || 0} GPS points</span>` : ""}
+      <div class="day-selector-center">
+        <div class="day-count">Day ${currentIndex + 1} of ${total}</div>
+        <div class="day-name">${escapeHtml(current?.name || `Day ${current?.day || ""}`)}</div>
       </div>
-      ${item.run.notes ? `<div class="row-subtitle">${escapeHtml(item.run.notes)}</div>` : ""}
-    </div>`;
-  }
-  return `<div class="history-detail"><span class="pill">${escapeHtml(item.title)}</span></div>`;
-}
-
-function renderCompletedSessionSets(exercise) {
-  const completed = (exercise.sets || []).filter((set) => set.completed);
-  if (!completed.length) return `<span class="muted">No completed sets</span>`;
-  if (isRunExercise(exercise)) {
-    return completed.map((set) => `<span class="pill blue">${formatRunResult(set)}</span>`).join("");
-  }
-  return completed.map((set) => `<span class="pill">${formatNumber(set.actualWeight)} x ${escapeHtml(set.actualReps)}</span>`).join("");
-}
-
-function renderPR(pr) {
-  const value = pr.value ? ` - e1RM ${formatNumber(pr.value)}` : "";
-  return `<div class="pr-item">${escapeHtml(pr.type)} - ${escapeHtml(pr.exercise)} - ${formatNumber(pr.weight)} x ${escapeHtml(pr.reps)}${value}</div>`;
-}
-
-function renderStats(state) {
-  const stats = buildStats(state);
-  return `<div class="metric-grid">
-    <div class="metric"><div class="metric-label">Volume</div><div class="metric-value">${formatNumber(stats.volume)} lb</div></div>
-    <div class="metric"><div class="metric-label">Run Total</div><div class="metric-value">${formatNumber(stats.runDistance, 2)} mi</div></div>
-    <div class="metric"><div class="metric-label">Activity</div><div class="metric-value accent">${stats.activityCount}</div></div>
+      <button class="day-nav-btn" type="button" data-action="next-day" aria-label="Next day"${atLast ? " disabled" : ""}>
+        <span class="day-nav-text">Next</span>
+        <span aria-hidden="true">${iconChevronRight()}</span>
+      </button>
+    </div>
+    <div class="day-progress" aria-hidden="true"><span class="day-progress-fill" style="width:${progress}%"></span></div>
   </div>`;
 }
 
-function renderPrograms(state) {
-  const s = state.settings;
-  const tm = s.trainingMaxes || {};
-  const sl = s.strongLifts || {};
-  const pl = s.powerlifting || {};
-  return `<details class="details-panel">
-    <summary>
-      <div>
-        <div class="section-kicker">Programs</div>
-        <div class="row-title">${escapeHtml(s.program || "Custom")}</div>
+export function renderDaySummary(template, exercises, completedIds, state) {
+  const total = exercises.length;
+  const done = completedIds.size;
+  const meta = template?.programMeta || {};
+  const programName = state?.settings?.programName || state?.settings?.program || meta.program || "";
+  const week = meta.week;
+  const phase = meta.cycle || meta.phase;
+
+  const metaParts = [];
+  if (week) metaParts.push(`Week ${week}`);
+  if (phase) metaParts.push(`Cycle ${phase}`);
+
+  return `<header class="day-summary">
+    <h2 class="day-summary-title">${escapeHtml(template?.name || "Training day")}</h2>
+    ${metaParts.length ? `<p class="day-summary-meta">${escapeHtml(metaParts.join(" · "))}${programName ? ` · ${escapeHtml(programName)}` : ""}</p>` : (programName ? `<p class="day-summary-meta">${escapeHtml(programName)}</p>` : "")}
+    <p class="day-summary-stats">${total} exercise${total === 1 ? "" : "s"} · <span class="completion-stat">${done} of ${total} complete</span></p>
+  </header>`;
+}
+
+export function renderExerciseChecklist(template, exercises, completedIds) {
+  const dayId = stableDayId(template, template.day);
+  return `<ul class="exercise-list" role="list">
+    ${exercises.map((exercise, exerciseIndex) => renderExerciseItem(
+      exercise,
+      exerciseIndex,
+      dayId,
+      completedIds.has(stableExerciseId(dayId, exerciseIndex))
+    )).join("")}
+  </ul>`;
+}
+
+export function renderExerciseItem(exercise, exerciseIndex, dayId, completed) {
+  const id = stableExerciseId(dayId, exerciseIndex);
+  const prescription = formatPrescriptionCanonical(exercise);
+  const category = exercise?.category || (exercise?.type === "run" ? "Cardio" : "");
+  const hasAmrap = (exercise?.sets || []).some((set) => set.amrap);
+  const checkboxId = `exercise-${id}`;
+
+  return `<li class="exercise-item${completed ? " is-complete" : ""}">
+    <label class="exercise-row" for="${escapeAttr(checkboxId)}">
+      <input class="exercise-check" type="checkbox" id="${escapeAttr(checkboxId)}" data-action="toggle-exercise" data-exercise-id="${escapeAttr(id)}"${completed ? " checked" : ""} aria-label="Mark ${escapeAttr(exercise?.name || "exercise")} complete">
+      <span class="exercise-body">
+        <span class="exercise-name${completed ? " is-struck" : ""}">${escapeHtml(exercise?.name || "Exercise")}</span>
+        ${prescription ? `<span class="exercise-prescription">${formatMultiline(prescription)}</span>` : ""}
+        ${hasAmrap ? `<span class="exercise-tag">AMRAP</span>` : ""}
+        ${category && category !== "run" ? `<span class="exercise-category">${escapeHtml(category)}</span>` : ""}
+      </span>
+    </label>
+  </li>`;
+}
+
+export function renderHistoryScreen(state) {
+  const filters = state.historyFilters || {};
+  const allItems = buildHistoryItems(state);
+  const filtered = filterHistoryItems(allItems, filters);
+  const sorted = sortHistoryItems(filtered, filters.sort || "newest");
+  const grouped = groupHistoryByDate(sorted);
+  const hasFilters = historyFiltersActive(filters);
+
+  return `<section class="screen history-screen">
+    <header class="screen-header">
+      <h2 class="screen-title">History</h2>
+      <p class="screen-subtitle">Exercise completions and past activity.</p>
+    </header>
+    ${renderHistoryFilters(state)}
+  <div class="history-results">
+    ${!allItems.length
+      ? `<div class="empty-state"><h3 class="empty-title">No history yet</h3><p class="empty-text">Completed exercises and logged activity will appear here.</p></div>`
+      : !sorted.length
+        ? `<div class="empty-state"><h3 class="empty-title">No matches</h3><p class="empty-text">Try adjusting your filters or search.</p>${hasFilters ? `<button class="btn" type="button" data-action="clear-filters">Clear filters</button>` : ""}</div>`
+        : grouped.map(([dateLabel, items]) => renderHistoryDateGroup(dateLabel, items)).join("")}
+  </div>
+  </section>`;
+}
+
+export function renderHistoryFilters(state) {
+  const filters = state.historyFilters || {};
+  const templates = sortTemplates(state.templates || []);
+  const exerciseOptions = uniqueExerciseNames(state);
+
+  return `<div class="history-filters">
+    <div class="history-filters-bar">
+      <label class="search-field">
+        <span class="sr-only">Search history</span>
+        <input class="input search-input" type="search" name="query" placeholder="Search" value="${escapeAttr(filters.query || "")}" data-bind="history-filter" autocomplete="off">
+      </label>
+      <button class="btn btn-ghost filter-toggle" type="button" data-action="toggle-filters" aria-expanded="false" aria-controls="history-filters-panel">Filters</button>
+    </div>
+    <div class="filter-chips" role="group" aria-label="Activity type">
+      ${ACTIVITY_TYPES.map((type) => {
+        const active = (filters.activityType || "all") === type.id ? " active" : "";
+        return `<button class="chip${active}" type="button" data-action="set-activity-type" data-activity-type="${type.id}">${type.label}</button>`;
+      }).join("")}
+    </div>
+    <div class="filter-panel" id="history-filters-panel" hidden>
+      <div class="filter-grid">
+        <label class="field">
+          <span class="field-label">Exercise</span>
+          <select class="input" name="exercise" data-bind="history-filter">
+            <option value="">All exercises</option>
+            ${exerciseOptions.map((name) => `<option value="${escapeAttr(name)}"${filters.exercise === name ? " selected" : ""}>${escapeHtml(name)}</option>`).join("")}
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Program day</span>
+          <select class="input" name="programDay" data-bind="history-filter">
+            <option value="">All days</option>
+            ${templates.map((day) => `<option value="${escapeAttr(String(day.day))}"${String(filters.programDay) === String(day.day) ? " selected" : ""}>${escapeHtml(day.name || `Day ${day.day}`)}</option>`).join("")}
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">From</span>
+          <input class="input" type="date" name="dateFrom" value="${escapeAttr(filters.dateFrom || "")}" data-bind="history-filter">
+        </label>
+        <label class="field">
+          <span class="field-label">To</span>
+          <input class="input" type="date" name="dateTo" value="${escapeAttr(filters.dateTo || "")}" data-bind="history-filter">
+        </label>
+        <label class="field">
+          <span class="field-label">Sort</span>
+          <select class="input" name="sort" data-bind="history-filter">
+            <option value="newest"${(filters.sort || "newest") === "newest" ? " selected" : ""}>Newest first</option>
+            <option value="oldest"${filters.sort === "oldest" ? " selected" : ""}>Oldest first</option>
+          </select>
+        </label>
       </div>
-      <span class="chevron">Open</span>
-    </summary>
-    <div class="details-content program-grid">
-      <form class="card stack" data-action="apply-531">
-        <div class="row-title">5/3/1</div>
-        <label class="field"><span class="field-label">Cycle</span><input class="input" name="cycle" type="number" value="${escapeAttr(s.cycle || 1)}"></label>
-        <label class="field"><span class="field-label">Week</span><select name="week">${[1, 2, 3, 4].map((week) => `<option value="${week}" ${Number(s.week) === week ? "selected" : ""}>${week}</option>`).join("")}</select></label>
-        <label class="field"><span class="field-label">Increment</span><input class="input" name="increment" type="number" value="${escapeAttr(s.increment || 5)}"></label>
-        <div class="tm-grid">
-          <label class="field"><span class="field-label">Bench</span><input class="input" name="bench" type="number" value="${escapeAttr(tm["Bench Press"] || 0)}"></label>
-          <label class="field"><span class="field-label">Squat</span><input class="input" name="squat" type="number" value="${escapeAttr(tm.Squat || 0)}"></label>
-          <label class="field"><span class="field-label">Press</span><input class="input" name="press" type="number" value="${escapeAttr(tm.Press || 0)}"></label>
-          <label class="field"><span class="field-label">Deadlift</span><input class="input" name="deadlift" type="number" value="${escapeAttr(tm.Deadlift || 0)}"></label>
-        </div>
-        <div class="pill-row">
-          <label class="pill"><input type="checkbox" name="warmups" ${s.warmups ? "checked" : ""}> Warmups</label>
-          <label class="pill"><input type="checkbox" name="firstSetLast" ${s.firstSetLast ? "checked" : ""}> 5x10 @ 50%</label>
-        </div>
-        <button class="btn primary" type="submit">Generate</button>
-      </form>
-      <form class="card stack" data-action="apply-stronglifts">
-        <div class="row-title">StrongLifts 5x5</div>
-        <div class="tm-grid">
-          <label class="field"><span class="field-label">Squat</span><input class="input" name="squat" type="number" value="${escapeAttr(sl.Squat || 0)}"></label>
-          <label class="field"><span class="field-label">Bench</span><input class="input" name="bench" type="number" value="${escapeAttr(sl["Bench Press"] || 0)}"></label>
-          <label class="field"><span class="field-label">Row</span><input class="input" name="row" type="number" value="${escapeAttr(sl["Barbell Row"] || sl["DB Row"] || 0)}"></label>
-          <label class="field"><span class="field-label">Press</span><input class="input" name="press" type="number" value="${escapeAttr(sl["Overhead Press"] || sl.Press || 0)}"></label>
-          <label class="field"><span class="field-label">Deadlift</span><input class="input" name="deadlift" type="number" value="${escapeAttr(sl.Deadlift || 0)}"></label>
-        </div>
-        <button class="btn blue" type="submit">Generate</button>
-      </form>
-      <form class="card stack" data-action="apply-powerlifting">
-        <div>
-          <div class="row-title">6-Day Powerlifting</div>
-          <div class="row-subtitle">Generates 24 unique workouts: 4 weeks x 6 days.</div>
-        </div>
-        <label class="field"><span class="field-label">Increment</span><input class="input" name="increment" type="number" value="${escapeAttr(s.increment || 5)}"></label>
-        <div class="tm-grid">
-          <label class="field"><span class="field-label">Back Squat Max</span><input class="input" name="squat" type="number" value="${escapeAttr(pl["Back Squat"] || tm.Squat || 0)}"></label>
-          <label class="field"><span class="field-label">Bench Max</span><input class="input" name="bench" type="number" value="${escapeAttr(pl["Bench Press"] || tm["Bench Press"] || 0)}"></label>
-          <label class="field"><span class="field-label">Strict Press Weight</span><input class="input" name="press" type="number" value="${escapeAttr(pl["Strict Press"] || tm.Press || 0)}"></label>
-          <label class="field"><span class="field-label">Conventional Deadlift Max</span><input class="input" name="conventionalDeadlift" type="number" value="${escapeAttr(pl["Conventional Deadlift"] || tm.Deadlift || 0)}"></label>
-          <label class="field"><span class="field-label">Sumo Deadlift Max</span><input class="input" name="sumoDeadlift" type="number" value="${escapeAttr(pl["Sumo Deadlift"] || tm.Deadlift || 0)}"></label>
-        </div>
-        <button class="btn primary" type="submit">Generate 4 Weeks</button>
-      </form>
+      <button class="btn btn-ghost" type="button" data-action="clear-filters">Clear filters</button>
     </div>
-  </details>`;
-}
-
-function renderBackup(state) {
-  return `<div class="card compact stack">
-    <div class="row-title">Import / Export</div>
-    <div class="backup-row">
-      <button class="btn primary" type="button" data-action="export-backup">Export JSON</button>
-      <button class="btn" type="button" data-action="import-trigger">Import JSON</button>
-      <input class="sr-only" id="import-file" type="file" accept="application/json,.json" data-bind="import-file">
-    </div>
-    ${state.exportMessage ? `<div class="pill accent">${escapeHtml(state.exportMessage)}</div>` : ""}
-    ${state.importError ? `<div class="pill danger">${escapeHtml(state.importError)}</div>` : ""}
   </div>`;
 }
 
-function renderExerciseDatalist(state) {
-  return `<datalist id="exercise-library">${state.exerciseLibrary.map((exercise) => `<option value="${escapeAttr(exercise.name)}"></option>`).join("")}</datalist>`;
+function renderHistoryDateGroup(dateLabel, items) {
+  return `<section class="history-group">
+    <h3 class="history-date">${escapeHtml(dateLabel)}</h3>
+    <ul class="history-list" role="list">
+      ${items.map(renderHistoryRow).join("")}
+    </ul>
+  </section>`;
 }
 
-function isRunExercise(exercise) {
-  return exercise?.type === "run" || (exercise?.sets || []).some((set) => hasRunFields(set));
+function renderHistoryRow(item) {
+  const typeLabel = historyTypeLabel(item.type);
+  return `<li class="history-row">
+    <div class="history-row-main">
+      <div class="history-row-top">
+        <span class="history-time">${escapeHtml(formatDateTime(item.when))}</span>
+        <span class="history-type">${escapeHtml(typeLabel)}</span>
+      </div>
+      <div class="history-row-title">${escapeHtml(item.title)}</div>
+      <div class="history-row-meta">${escapeHtml(item.subtitle)}</div>
+      ${item.prescription ? `<div class="history-row-prescription">${formatMultiline(item.prescription)}</div>` : ""}
+    </div>
+    <div class="history-row-actions">
+      <button class="btn-overflow" type="button" data-action="delete-history" data-type="${escapeAttr(item.deleteType)}" data-id="${escapeAttr(item.id)}" aria-label="Delete ${escapeAttr(typeLabel)}">Delete</button>
+    </div>
+  </li>`;
 }
 
-function hasRunFields(set) {
-  return Boolean(set) && (
-    "targetDistance" in set ||
-    "targetDurationSeconds" in set ||
-    "actualDistance" in set ||
-    "actualDurationSeconds" in set
-  );
+export function renderSettingsScreen(state) {
+  const settings = state.settings || {};
+  const templates = Array.isArray(state.templates) ? state.templates : [];
+  const programName = settings.programName || settings.program || "No program";
+  const programDescription = settings.programDescription || settings.description || "";
+  const importDate = settings.programImportedAt || settings.importedAt || "";
+
+  return `<section class="screen settings-screen">
+    <header class="screen-header">
+      <h2 class="screen-title">Settings</h2>
+    </header>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">Program</h3>
+      <div class="settings-block">
+        <div class="settings-row">
+          <span class="settings-label">Active program</span>
+          <span class="settings-value">${escapeHtml(programName)}</span>
+        </div>
+        ${programDescription ? `<p class="settings-description">${escapeHtml(programDescription)}</p>` : ""}
+        <div class="settings-row">
+          <span class="settings-label">Training days</span>
+          <span class="settings-value">${templates.length}</span>
+        </div>
+        ${importDate ? `<div class="settings-row"><span class="settings-label">Imported</span><span class="settings-value">${escapeHtml(formatDate(importDate))}</span></div>` : ""}
+        <div class="button-row">
+          <button class="btn btn-primary" type="button" data-action="import-program-trigger">Replace program</button>
+          <button class="btn" type="button" data-action="export-program">Export program</button>
+        </div>
+        <input class="sr-only" id="import-program-file" type="file" accept="application/json,.json" data-bind="import-program">
+        ${state.importError ? `<p class="field-error" role="alert">${escapeHtml(state.importError)}</p>` : ""}
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">Data</h3>
+      <div class="settings-block">
+        <div class="button-row">
+          <button class="btn" type="button" data-action="export-backup">Export all</button>
+          <button class="btn" type="button" data-action="import-backup-trigger">Import backup</button>
+        </div>
+        <input class="sr-only" id="import-backup-file" type="file" accept="application/json,.json" data-bind="import-backup">
+        ${state.exportMessage ? `<p class="field-note">${escapeHtml(state.exportMessage)}</p>` : ""}
+        <button class="btn btn-danger" type="button" data-action="clear-data">Clear local data</button>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">App</h3>
+      <div class="settings-block">
+        ${state.canInstall ? `<button class="btn btn-primary" type="button" data-action="prompt-install">Install app</button>` : ""}
+        <div class="settings-row">
+          <span class="settings-label">Version</span>
+          <span class="settings-value">${APP_VERSION}</span>
+        </div>
+      </div>
+    </section>
+  </section>`;
 }
 
-function formatRunTarget(set) {
-  const parts = [];
-  const distance = Number(set.targetDistance) || 0;
-  const duration = Number(set.targetDurationSeconds) || 0;
-  if (distance > 0) parts.push(`${formatNumber(distance, 2)} mi`);
-  if (duration > 0) parts.push(formatDuration(duration));
-  return parts.join(" / ") || "Open run";
-}
+function buildHistoryItems(state) {
+  const items = [];
 
-function formatSetTarget(set) {
-  const weight = Number(set.targetWeight) || 0;
-  const reps = Number(set.targetReps) || 0;
-  const suffix = set.amrap ? "+" : "";
-  if (weight > 0 && reps > 0) return `${formatNumber(weight)} x ${reps}${suffix}`;
-  if (reps > 0) return `${reps}${suffix} reps`;
-  if (weight > 0) return `${formatNumber(weight)} lb`;
-  return set.amrap ? "AMRAP" : "Open";
-}
-
-function formatRunResult(set) {
-  const parts = [];
-  const distance = Number(set.actualDistance) || Number(set.targetDistance) || 0;
-  const duration = Number(set.actualDurationSeconds) || Number(set.targetDurationSeconds) || 0;
-  if (distance > 0) parts.push(`${formatNumber(distance, 2)} mi`);
-  if (duration > 0) parts.push(formatDuration(duration));
-  return parts.join(" / ") || "Run";
-}
-
-function formatDistanceInput(value) {
-  const distance = Number(value) || 0;
-  return distance > 0 ? formatNumber(distance, 2) : "";
-}
-
-function formatDurationInput(seconds) {
-  const duration = Number(seconds) || 0;
-  return duration > 0 ? formatDuration(duration) : "";
-}
-
-function buildStats(state) {
-  const finished = state.sessions.filter((session) => session.status === "finished");
-  let volume = 0;
-
-  finished.forEach((session) => {
-    (session.exercises || []).forEach((exercise) => {
-      if (isRunExercise(exercise)) return;
-      (exercise.sets || []).filter((set) => set.completed).forEach((set) => {
-        volume += (Number(set.actualWeight) || 0) * (Number(set.actualReps) || 0);
-      });
+  (state.completions || []).forEach((item) => {
+    items.push({
+      id: item.id,
+      type: "completion",
+      deleteType: "completion",
+      when: item.completedAt,
+      title: item.exerciseName || "Exercise",
+      subtitle: [item.programDayName, item.programName].filter(Boolean).join(" · ") || `Day ${item.programDayNumber || ""}`,
+      prescription: item.prescription || "",
+      exerciseName: item.exerciseName,
+      programDay: item.programDayNumber
     });
   });
 
-  return {
-    volume,
-    runDistance: state.runs.reduce((sum, run) => sum + (Number(run.distance) || 0), 0) + sessionRunDistance(finished),
-    activityCount: finished.length + state.runs.length + state.bodyweight.length
-  };
-}
-
-function sessionRunDistance(sessions) {
-  return sessions.reduce((total, session) => total + (session.exercises || []).reduce((exerciseTotal, exercise) => {
-    if (!isRunExercise(exercise)) return exerciseTotal;
-    return exerciseTotal + (exercise.sets || [])
-      .filter((set) => set.completed)
-      .reduce((setTotal, set) => setTotal + (Number(set.actualDistance) || Number(set.targetDistance) || 0), 0);
-  }, 0), 0);
-}
-
-function drawBodyweightChart(items) {
-  const canvas = document.getElementById("bodyweight-chart");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const data = [...items].sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-30);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#0F1518";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "rgba(230,241,241,.08)";
-  ctx.lineWidth = 1;
-  for (let i = 1; i < 4; i += 1) {
-    const y = i * canvas.height / 4;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
-    ctx.stroke();
-  }
-  if (data.length < 2) {
-    ctx.fillStyle = "#94A3A3";
-    ctx.font = "18px system-ui";
-    ctx.textAlign = "center";
-    ctx.fillText("Add two entries for a trend", canvas.width / 2, canvas.height / 2);
-    return;
-  }
-  const weights = data.map((item) => Number(item.weight));
-  const min = Math.min(...weights) - 2;
-  const max = Math.max(...weights) + 2;
-  const x = (index) => 28 + index * ((canvas.width - 56) / Math.max(1, data.length - 1));
-  const y = (weight) => canvas.height - 26 - ((weight - min) / Math.max(1, max - min)) * (canvas.height - 52);
-  ctx.strokeStyle = "#2DD4BF";
-  ctx.lineWidth = 4;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  data.forEach((item, index) => {
-    const px = x(index);
-    const py = y(Number(item.weight));
-    if (index === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
+  (state.sessions || []).filter((session) => session.status === "finished").forEach((session) => {
+    items.push({
+      id: session.id,
+      type: "workout",
+      deleteType: "workout",
+      when: session.endedAt || session.startedAt,
+      title: session.templateName || "Workout",
+      subtitle: formatDuration(session.durationSeconds || 0),
+      prescription: "",
+      exerciseName: session.templateName,
+      programDay: ""
+    });
   });
-  ctx.stroke();
-  ctx.fillStyle = "#38BDF8";
-  data.forEach((item, index) => {
-    ctx.beginPath();
-    ctx.arc(x(index), y(Number(item.weight)), 4, 0, Math.PI * 2);
-    ctx.fill();
+
+  (state.runs || []).forEach((run) => {
+    items.push({
+      id: run.id,
+      type: "run",
+      deleteType: "run",
+      when: run.endTime || run.startTime,
+      title: `${formatNumber(run.distance, 2)} mi run`,
+      subtitle: `${formatDuration(run.durationSeconds)} · ${formatPace(run.averagePace)}`,
+      prescription: run.notes || "",
+      exerciseName: "Run",
+      programDay: ""
+    });
+  });
+
+  (state.bodyweight || []).forEach((entry) => {
+    items.push({
+      id: entry.id,
+      type: "bodyweight",
+      deleteType: "bodyweight",
+      when: entry.date,
+      title: `${formatNumber(entry.weight, 1)} lb`,
+      subtitle: "Bodyweight entry",
+      prescription: "",
+      exerciseName: "Bodyweight",
+      programDay: ""
+    });
+  });
+
+  return items;
+}
+
+function filterHistoryItems(items, filters) {
+  const query = String(filters.query || "").trim().toLowerCase();
+  const activityType = filters.activityType || "all";
+
+  return items.filter((item) => {
+    if (activityType !== "all" && item.type !== activityTypeSingular(activityType)) return false;
+    if (filters.exercise && item.exerciseName !== filters.exercise) return false;
+    if (filters.programDay && String(item.programDay) !== String(filters.programDay)) return false;
+    if (filters.dateFrom && String(item.when).slice(0, 10) < filters.dateFrom) return false;
+    if (filters.dateTo && String(item.when).slice(0, 10) > filters.dateTo) return false;
+    if (!query) return true;
+    const haystack = [item.title, item.subtitle, item.prescription, item.exerciseName].join(" ").toLowerCase();
+    return haystack.includes(query);
   });
 }
 
-function weightTrend(items, days) {
-  if (items.length < 2) return null;
-  const latest = items[0];
-  const latestTime = new Date(latest.date).getTime();
-  const cutoff = latestTime - days * 24 * 60 * 60 * 1000;
-  const previous = [...items].reverse().find((item) => new Date(item.date).getTime() >= cutoff && item.id !== latest.id);
-  if (!previous) return null;
-  return Number(latest.weight) - Number(previous.weight);
+function sortHistoryItems(items, sort) {
+  const dir = sort === "oldest" ? 1 : -1;
+  return [...items].sort((a, b) => dir * (new Date(a.when).getTime() - new Date(b.when).getTime()));
 }
 
-function formatTrend(value) {
-  if (value === null || !Number.isFinite(value)) return "None";
-  if (value === 0) return "0.0 lb";
-  return `${value > 0 ? "+" : ""}${formatNumber(value, 1)} lb`;
+function groupHistoryByDate(items) {
+  const groups = new Map();
+  items.forEach((item) => {
+    const key = formatDateHeading(item.when);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  });
+  return [...groups.entries()];
+}
+
+function historyFiltersActive(filters) {
+  return Boolean(
+    filters.query ||
+    (filters.activityType && filters.activityType !== "all") ||
+    filters.exercise ||
+    filters.programDay ||
+    filters.dateFrom ||
+    filters.dateTo ||
+    (filters.sort && filters.sort !== "newest")
+  );
+}
+
+function activityTypeSingular(type) {
+  if (type === "completions") return "completion";
+  if (type === "workouts") return "workout";
+  return type;
+}
+
+function historyTypeLabel(type) {
+  if (type === "completion") return "Exercise";
+  if (type === "workout") return "Legacy workout";
+  if (type === "run") return "Run";
+  if (type === "bodyweight") return "Bodyweight";
+  return type;
+}
+
+function uniqueExerciseNames(state) {
+  const names = new Set();
+  (state.completions || []).forEach((item) => { if (item.exerciseName) names.add(item.exerciseName); });
+  (state.templates || []).forEach((day) => {
+    (day.exercises || []).forEach((exercise) => { if (exercise.name) names.add(exercise.name); });
+  });
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
+function completedExerciseIds(completions, template) {
+  const dayId = stableDayId(template, template?.day);
+  const ids = new Set();
+  completions.forEach((item) => {
+    if (item.programDayId === dayId || Number(item.programDayNumber) === Number(template?.day)) {
+      if (item.exerciseId) ids.add(item.exerciseId);
+    }
+  });
+  return ids;
+}
+
+function resolveSelectedDay(state, templates) {
+  const selected = Number(state.selectedDay) || 1;
+  const days = templates.map((item) => Number(item.day));
+  if (days.includes(selected)) return selected;
+  return days[0] || 1;
+}
+
+function sortTemplates(templates) {
+  return [...templates].sort((a, b) => Number(a.day) - Number(b.day));
+}
+
+function isTypingTarget(target) {
+  if (!target) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
 function formatNumber(value, digits = 0) {
@@ -941,16 +658,32 @@ function formatDuration(seconds) {
 
 function formatPace(secondsPerMile) {
   const pace = Number(secondsPerMile) || 0;
-  return pace > 0 ? `${formatDuration(pace)} /mi` : "--";
-}
-
-function elapsedSeconds(startedAt) {
-  return Math.round((Date.now() - new Date(startedAt).getTime()) / 1000);
+  return pace > 0 ? `${formatDuration(pace)} /mi` : "—";
 }
 
 function formatDate(value) {
   if (!value) return "";
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(new Date(value));
+}
+
+function formatDateHeading(value) {
+  if (!value) return "Unknown date";
+  const date = new Date(value);
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (sameCalendarDay(date, today)) return "Today";
+  if (sameCalendarDay(date, yesterday)) return "Yesterday";
+  return new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric", year: "numeric" }).format(date);
+}
+
+function formatDateTime(value) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+}
+
+function sameCalendarDay(a, b) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
 function escapeHtml(value) {
@@ -962,6 +695,30 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+function formatMultiline(value) {
+  return escapeHtml(value).replaceAll("\n", "<br>");
+}
+
 function escapeAttr(value) {
   return escapeHtml(value);
+}
+
+function iconWorkout() {
+  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 3 10v4l3.5 3.5"/><path d="m17.5 6.5 3.5 3.5v4l-3.5 3.5"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>`;
+}
+
+function iconHistory() {
+  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+}
+
+function iconSettings() {
+  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+}
+
+function iconChevronLeft() {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+}
+
+function iconChevronRight() {
+  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
 }
