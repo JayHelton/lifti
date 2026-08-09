@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Lifti</title>
   <meta name="description" content="A simple offline workout runner with bodyweight tracking — check off exercises from your imported program.">
-  <meta name="theme-color" content="#121416">
+  <meta name="theme-color" content="#33265a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,21 +14,48 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/press-start-2p-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/jersey-10-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-brand">
-      <h1 class="wordmark">lifti</h1>
-      <p id="header-program" class="header-program" hidden></p>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-ghost" id="install-button" type="button" hidden>Install</button>
-    </div>
-  </header>
+  <div class="gb-device">
+    <div class="gb-shell">
+      <div class="gb-screen-frame">
+        <div class="gb-screen-bar" aria-hidden="true">
+          <span class="gb-power"><span class="gb-power-led"></span>Power</span>
+          <span>Dot matrix with stereo sound</span>
+        </div>
 
-  <main id="app" class="app-shell" aria-live="polite"></main>
-  <nav id="bottom-nav" class="bottom-nav" aria-label="Primary navigation"></nav>
+        <div class="gb-screen">
+          <header class="app-header">
+            <div class="header-brand">
+              <img class="brand-mascot" src="icons/mascot.svg" alt="" width="34" height="34">
+              <div class="brand-text">
+                <h1 class="wordmark">Lifti</h1>
+                <p id="header-program" class="header-program" hidden></p>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-ghost btn-small" id="install-button" type="button" hidden>Install</button>
+            </div>
+          </header>
+
+          <main id="app" class="app-shell" aria-live="polite"></main>
+        </div>
+
+        <div id="overlay-layer" class="overlay-layer"></div>
+      </div>
+
+      <nav id="bottom-nav" class="bottom-nav" aria-label="Primary navigation"></nav>
+
+      <div class="gb-brand" aria-hidden="true">
+        <span class="gb-brand-mark">Lifti</span>
+        <span class="gb-brand-sub">Color</span>
+      </div>
+      <div class="gb-speaker" aria-hidden="true"></div>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
   <script>

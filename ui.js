@@ -9,8 +9,10 @@ let actions = {};
 let root;
 let bottomNav;
 let installButton;
+let overlayLayer;
 let keydownHandler = null;
 let lastActiveView = null;
+let lastSelectedDay = null;
 
 const VIEWS = [
   { id: "workout", label: "Workout", icon: iconWorkout },
@@ -21,19 +23,20 @@ const VIEWS = [
 
 const ACTIVITY_TYPES = [
   { id: "all", label: "All" },
-  { id: "completions", label: "Exercise completions" },
-  { id: "workouts", label: "Legacy workouts" },
+  { id: "completions", label: "Exercises" },
+  { id: "workouts", label: "Workouts" },
   { id: "runs", label: "Runs" },
-  { id: "bodyweight", label: "Bodyweight" }
+  { id: "bodyweight", label: "Weight" }
 ];
 
-const APP_VERSION = "2.0";
+const APP_VERSION = "3.0";
 
 export function initUI(nextActions) {
   actions = nextActions || {};
   root = document.getElementById("app");
   bottomNav = document.getElementById("bottom-nav");
   installButton = document.getElementById("install-button");
+  overlayLayer = document.getElementById("overlay-layer");
 
   bottomNav.addEventListener("click", (event) => {
     const button = event.target.closest("[data-view]");
@@ -67,12 +70,15 @@ export function initUI(nextActions) {
 
 export function render(state = {}) {
   const activeView = normalizeView(state.activeView);
+  const movedScreen = activeView !== lastActiveView || state.selectedDay !== lastSelectedDay;
   lastActiveView = activeView;
+  lastSelectedDay = state.selectedDay;
 
   renderBottomNav(activeView);
   syncInstallButton(state);
   syncHeaderProgram(state);
   syncHeaderHeight();
+  renderOverlays(state);
 
   if (state.loading) {
     root.innerHTML = renderLoading();
@@ -85,11 +91,20 @@ export function render(state = {}) {
   if (activeView === "history") screen = renderHistoryScreen(state);
   if (activeView === "settings") screen = renderSettingsScreen(state);
 
-  root.innerHTML = `${screen}${renderToast(state)}${renderGlobalAlerts(state)}`;
+  root.innerHTML = screen;
+
+  if (movedScreen) scrollScreenToTop();
 
   if (activeView === "bodyweight") {
     drawBodyweightChart(state.bodyweight || []);
   }
+}
+
+/* The console shell scrolls its own screen element; on phones the page scrolls. */
+function scrollScreenToTop() {
+  const lcd = document.querySelector(".gb-screen");
+  if (lcd) lcd.scrollTop = 0;
+  window.scrollTo(0, 0);
 }
 
 function normalizeView(view) {
@@ -108,7 +123,7 @@ function syncHeaderProgram(state) {
   const settings = state.settings || {};
   const templates = Array.isArray(state.templates) ? state.templates : [];
   const metaProgram = templates.find((template) => template?.programMeta?.program)?.programMeta?.program;
-  const name = settings.programName || settings.program || metaProgram || "";
+  const name = templates.length ? settings.programName || settings.program || metaProgram || "" : "";
   el.textContent = name;
   el.hidden = !name;
 }
@@ -120,7 +135,12 @@ function syncHeaderHeight() {
 }
 
 function renderLoading() {
-  return `<section class="screen" aria-busy="true"><p class="empty">Loading…</p></section>`;
+  return `<section class="screen" aria-busy="true"><p class="loading-text">Loading</p></section>`;
+}
+
+function renderOverlays(state) {
+  if (!overlayLayer) return;
+  overlayLayer.innerHTML = `${renderToast(state)}${renderGlobalAlerts(state)}`;
 }
 
 function renderToast(state) {
@@ -239,8 +259,9 @@ export function renderWorkoutScreen(state) {
   if (!sorted.length) {
     return `<section class="screen workout-screen">
       <div class="empty-state">
-        <h2 class="empty-title">No program loaded</h2>
-        <p class="empty-text">Import a training program to start checking off exercises day by day.</p>
+        ${mascot("empty-mascot")}
+        <h2 class="empty-title">Insert program</h2>
+        <p class="empty-text">Load a training program to start checking off exercises day by day.</p>
         <button class="btn btn-primary" type="button" data-action="import-program-cta">Import Program</button>
         <input class="sr-only" id="import-program-file" type="file" accept="application/json,.json" data-bind="import-program">
       </div>
@@ -259,13 +280,26 @@ export function renderWorkoutScreen(state) {
   const completions = Array.isArray(state.completions) ? state.completions : [];
   const completedIds = completedExerciseIds(completions, template);
 
+  const cleared = exercises.length > 0 && completedIds.size >= exercises.length;
+
   return `<section class="screen workout-screen">
     ${renderDaySelector(state, sorted, selectedDay)}
     ${renderDaySummary(template, exercises, completedIds, state)}
+    ${cleared ? renderClearedPanel() : ""}
     ${exercises.length
       ? renderExerciseChecklist(template, exercises, completedIds)
       : `<div class="empty-state compact"><p class="empty-text">No exercises for this day.</p></div>`}
   </section>`;
+}
+
+function renderClearedPanel() {
+  return `<div class="cleared-panel" role="status">
+    ${mascot("cleared-mascot")}
+    <div>
+      <p class="cleared-title">Day cleared!</p>
+      <p class="cleared-text">Every exercise checked off. Good lift.</p>
+    </div>
+  </div>`;
 }
 
 export function renderDaySelector(state, templates, selectedDay) {
@@ -340,8 +374,12 @@ export function renderExerciseItem(exercise, exerciseIndex, dayId, completed) {
       <span class="exercise-body">
         <span class="exercise-name${completed ? " is-struck" : ""}">${escapeHtml(exercise?.name || "Exercise")}</span>
         ${prescription ? `<span class="exercise-prescription">${formatMultiline(prescription)}</span>` : ""}
-        ${hasAmrap ? `<span class="exercise-tag">AMRAP</span>` : ""}
-        ${category && category !== "run" ? `<span class="exercise-category">${escapeHtml(category)}</span>` : ""}
+        ${hasAmrap || (category && category !== "run")
+          ? `<span class="exercise-meta">
+              ${hasAmrap ? `<span class="exercise-tag">AMRAP</span>` : ""}
+              ${category && category !== "run" ? `<span class="exercise-category">${escapeHtml(category)}</span>` : ""}
+            </span>`
+          : ""}
       </span>
     </label>
   </li>`;
@@ -363,7 +401,7 @@ export function renderHistoryScreen(state) {
     ${renderHistoryFilters(state)}
   <div class="history-results">
     ${!allItems.length
-      ? `<div class="empty-state"><h3 class="empty-title">No history yet</h3><p class="empty-text">Completed exercises and logged activity will appear here.</p></div>`
+      ? `<div class="empty-state">${mascot("empty-mascot")}<h3 class="empty-title">No history yet</h3><p class="empty-text">Completed exercises and logged activity will appear here.</p></div>`
       : !sorted.length
         ? `<div class="empty-state"><h3 class="empty-title">No matches</h3><p class="empty-text">Try adjusting your filters or search.</p>${hasFilters ? `<button class="btn" type="button" data-action="clear-filters">Clear filters</button>` : ""}</div>`
         : grouped.map(([dateLabel, items]) => renderHistoryDateGroup(dateLabel, items)).join("")}
@@ -390,7 +428,7 @@ export function renderHistoryFilters(state) {
         return `<button class="chip${active}" type="button" data-action="set-activity-type" data-activity-type="${type.id}">${type.label}</button>`;
       }).join("")}
     </div>
-    <div class="filter-panel" id="history-filters-panel" hidden>
+    <div class="panel filter-panel" id="history-filters-panel" hidden>
       <div class="filter-grid">
         <label class="field">
           <span class="field-label">Exercise</span>
@@ -471,25 +509,25 @@ export function renderBodyweightScreen(state) {
     </header>
 
     <div class="metric-grid">
-      <div class="metric">
+      <div class="stat">
         <div class="metric-label">Current</div>
         <div class="metric-value">${current ? `${formatNumber(current.weight, 1)} ${escapeHtml(unit)}` : "None"}</div>
       </div>
-      <div class="metric">
+      <div class="stat">
         <div class="metric-label">7 day</div>
         <div class="metric-value">${escapeHtml(formatTrend(trend7, formatNumber))}</div>
       </div>
-      <div class="metric">
+      <div class="stat">
         <div class="metric-label">30 day</div>
         <div class="metric-value">${escapeHtml(formatTrend(trend30, formatNumber))}</div>
       </div>
     </div>
 
     <div class="chart-wrap">
-      <canvas id="bodyweight-chart" width="720" height="260" aria-label="Bodyweight chart"></canvas>
+      <canvas id="bodyweight-chart" width="360" height="130" aria-label="Bodyweight chart"></canvas>
     </div>
 
-    <form class="settings-block bodyweight-form" data-action="add-bodyweight">
+    <form class="panel bodyweight-form" data-action="add-bodyweight">
       <h3 class="settings-heading">Log weight</h3>
       <div class="filter-grid">
         <label class="field"><span class="field-label">Date</span><input class="input" type="date" name="date" value="${today}" required></label>
@@ -523,6 +561,16 @@ function renderBodyweightRow(item) {
   </li>`;
 }
 
+/* The chart is drawn at a deliberately low resolution and upscaled by CSS with
+   `image-rendering: pixelated`, so every plotted block lands on a pixel grid. */
+const CHART_COLORS = {
+  background: "#292c37",
+  grid: "#414655",
+  line: "#ffd23f",
+  point: "#ffffff",
+  text: "#c3b1f2"
+};
+
 function drawBodyweightChart(items) {
   const canvas = document.getElementById("bodyweight-chart");
   if (!canvas) return;
@@ -533,53 +581,68 @@ function drawBodyweightChart(items) {
   const height = canvas.height;
   const data = sortBodyweightAscending(items).slice(-30);
 
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#1a1d21";
+  ctx.fillStyle = CHART_COLORS.background;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = "rgba(154, 163, 173, 0.18)";
-  ctx.lineWidth = 1;
-  for (let i = 1; i < 4; i += 1) {
-    const y = (i * height) / 4;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
+  ctx.fillStyle = CHART_COLORS.grid;
+  for (let y = 8; y < height; y += 16) {
+    for (let x = 4; x < width; x += 8) {
+      ctx.fillRect(x, y, 1, 1);
+    }
   }
 
   if (data.length < 2) {
-    ctx.fillStyle = "#9aa3ad";
-    ctx.font = "18px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.fillStyle = CHART_COLORS.text;
+    ctx.font = '8px "Press Start 2P", monospace';
     ctx.textAlign = "center";
-    ctx.fillText("Add two entries for a trend", width / 2, height / 2);
+    ctx.fillText("LOG 2 ENTRIES", width / 2, height / 2);
     return;
   }
 
   const weights = data.map((item) => Number(item.weight));
-  const min = Math.min(...weights) - 2;
-  const max = Math.max(...weights) + 2;
-  const x = (index) => 28 + index * ((width - 56) / Math.max(1, data.length - 1));
-  const y = (weight) => height - 26 - ((weight - min) / Math.max(1, max - min)) * (height - 52);
+  const min = Math.min(...weights) - 1;
+  const max = Math.max(...weights) + 1;
+  const plotX = (index) => Math.round(10 + index * ((width - 20) / (data.length - 1)));
+  const plotY = (weight) =>
+    Math.round(height - 12 - ((weight - min) / Math.max(1, max - min)) * (height - 24));
 
-  ctx.strokeStyle = "#4a9eff";
-  ctx.lineWidth = 3;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  data.forEach((item, index) => {
-    const px = x(index);
-    const py = y(Number(item.weight));
-    if (index === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.stroke();
+  const points = data.map((item, index) => [plotX(index), plotY(Number(item.weight))]);
 
-  ctx.fillStyle = "#6ab0ff";
-  data.forEach((item, index) => {
-    ctx.beginPath();
-    ctx.arc(x(index), y(Number(item.weight)), 4, 0, Math.PI * 2);
-    ctx.fill();
+  ctx.fillStyle = CHART_COLORS.line;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    plotLine(ctx, points[i], points[i + 1], 2);
+  }
+
+  points.forEach(([x, y]) => {
+    ctx.fillStyle = CHART_COLORS.point;
+    ctx.fillRect(x - 1, y - 1, 3, 3);
   });
+}
+
+function plotLine(ctx, [x0, y0], [x1, y1], thickness) {
+  let x = x0;
+  let y = y0;
+  const dx = Math.abs(x1 - x0);
+  const dy = -Math.abs(y1 - y0);
+  const stepX = x0 < x1 ? 1 : -1;
+  const stepY = y0 < y1 ? 1 : -1;
+  let error = dx + dy;
+
+  for (;;) {
+    ctx.fillRect(x, y, thickness, thickness);
+    if (x === x1 && y === y1) return;
+    const doubled = 2 * error;
+    if (doubled >= dy) {
+      error += dy;
+      x += stepX;
+    }
+    if (doubled <= dx) {
+      error += dx;
+      y += stepY;
+    }
+  }
 }
 
 export function renderSettingsScreen(state) {
@@ -596,7 +659,7 @@ export function renderSettingsScreen(state) {
 
     <section class="settings-section">
       <h3 class="settings-heading">Program</h3>
-      <div class="settings-block">
+      <div class="panel">
         <div class="settings-row">
           <span class="settings-label">Active program</span>
           <span class="settings-value">${escapeHtml(programName)}</span>
@@ -618,7 +681,7 @@ export function renderSettingsScreen(state) {
 
     <section class="settings-section">
       <h3 class="settings-heading">Data</h3>
-      <div class="settings-block">
+      <div class="panel">
         <div class="button-row">
           <button class="btn" type="button" data-action="export-backup">Export all</button>
           <button class="btn" type="button" data-action="import-backup-trigger">Import backup</button>
@@ -631,7 +694,7 @@ export function renderSettingsScreen(state) {
 
     <section class="settings-section">
       <h3 class="settings-heading">App</h3>
-      <div class="settings-block">
+      <div class="panel">
         ${state.canInstall ? `<button class="btn btn-primary" type="button" data-action="prompt-install">Install app</button>` : ""}
         <div class="settings-row">
           <span class="settings-label">Version</span>
@@ -860,26 +923,119 @@ function escapeAttr(value) {
   return escapeHtml(value);
 }
 
+/* Pixel-art icons. Each sprite is a list of [row, xStart, xEnd] spans on a
+   16x16 grid, rendered as one rect per span so it stays crisp at any size. */
+
+function pixelIcon(spans) {
+  const rects = spans
+    .map(([y, x0, x1]) => `<rect x="${x0}" y="${y}" width="${x1 - x0 + 1}" height="1"/>`)
+    .join("");
+  return `<svg viewBox="0 0 16 16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+
+const SPRITE_DUMBBELL = [
+  [4, 3, 4], [4, 11, 12],
+  [5, 1, 4], [5, 11, 14],
+  [6, 1, 4], [6, 11, 14],
+  [7, 1, 14],
+  [8, 1, 14],
+  [9, 1, 4], [9, 11, 14],
+  [10, 1, 4], [10, 11, 14],
+  [11, 3, 4], [11, 11, 12]
+];
+
+const SPRITE_SCALE = [
+  [1, 6, 9],
+  [2, 7, 8],
+  [3, 1, 14],
+  [4, 2, 3], [4, 7, 8], [4, 12, 13],
+  [5, 0, 5], [5, 7, 8], [5, 10, 15],
+  [6, 1, 4], [6, 7, 8], [6, 11, 14],
+  [7, 2, 3], [7, 7, 8], [7, 12, 13],
+  [8, 7, 8],
+  [9, 7, 8],
+  [10, 7, 8],
+  [11, 7, 8],
+  [12, 7, 8],
+  [13, 4, 11],
+  [14, 3, 12]
+];
+
+const SPRITE_HOURGLASS = [
+  [1, 2, 13],
+  [2, 2, 13],
+  [3, 4, 11],
+  [4, 5, 10],
+  [5, 6, 9],
+  [6, 7, 8],
+  [7, 7, 8],
+  [8, 6, 9],
+  [9, 5, 10],
+  [10, 4, 11],
+  [11, 3, 12],
+  [12, 2, 13],
+  [13, 2, 13],
+  [14, 2, 13]
+];
+
+const SPRITE_GEAR = [
+  [0, 3, 5], [0, 10, 12],
+  [1, 3, 5], [1, 10, 12],
+  [2, 3, 12],
+  [3, 0, 15],
+  [4, 0, 15],
+  [5, 0, 15],
+  [6, 2, 5], [6, 10, 13],
+  [7, 2, 5], [7, 10, 13],
+  [8, 2, 5], [8, 10, 13],
+  [9, 2, 5], [9, 10, 13],
+  [10, 0, 15],
+  [11, 0, 15],
+  [12, 0, 15],
+  [13, 3, 12],
+  [14, 3, 5], [14, 10, 12],
+  [15, 3, 5], [15, 10, 12]
+];
+
+const SPRITE_ARROW_LEFT = [
+  [3, 9, 11],
+  [4, 8, 11],
+  [5, 6, 11],
+  [6, 4, 11],
+  [7, 4, 11],
+  [8, 4, 11],
+  [9, 4, 11],
+  [10, 6, 11],
+  [11, 8, 11],
+  [12, 9, 11]
+];
+
+const SPRITE_ARROW_RIGHT = SPRITE_ARROW_LEFT.map(([y, x0, x1]) => [y, 15 - x1, 15 - x0]);
+
 function iconWorkout() {
-  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5 3 10v4l3.5 3.5"/><path d="m17.5 6.5 3.5 3.5v4l-3.5 3.5"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>`;
+  return pixelIcon(SPRITE_DUMBBELL);
 }
 
 function iconBodyweight() {
-  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V5a4 4 0 0 1 8 0v1"/><path d="M12 11v3"/><path d="m10 13 2-2 2 2"/></svg>`;
+  return pixelIcon(SPRITE_SCALE);
 }
 
 function iconHistory() {
-  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+  return pixelIcon(SPRITE_HOURGLASS);
 }
 
 function iconSettings() {
-  return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+  return pixelIcon(SPRITE_GEAR);
 }
 
 function iconChevronLeft() {
-  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
+  return pixelIcon(SPRITE_ARROW_LEFT);
 }
 
 function iconChevronRight() {
-  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
+  return pixelIcon(SPRITE_ARROW_RIGHT);
+}
+
+function mascot(className) {
+  return `<img class="${className}" src="icons/mascot.svg" alt="" width="32" height="32">`;
 }
