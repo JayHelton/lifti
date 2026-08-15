@@ -672,7 +672,7 @@ export function renderFastingScreen(state) {
         </div>
         <p class="field-note">Minimum ${MIN_NOTIFY_INTERVAL_MINUTES} minutes. Pings start after the first interval.</p>
         <label class="field">
-          <span class="field-label">Push message</span>
+          <span class="field-label">Message template</span>
           <textarea class="input" name="notifyMessage" data-bind="fasting-setting" rows="3" placeholder="{status} for {elapsed}. Weight {weight}.">${escapeHtml(prefs.notifyMessage || "")}</textarea>
         </label>
         <p class="field-note">Tokens: ${NOTIFY_TOKENS.map((token) => `{${token}}`).join(" ")}</p>
