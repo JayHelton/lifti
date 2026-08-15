@@ -19,7 +19,8 @@ import {
   latestRegisteredWeight,
   nextKind,
   remainingMs,
-  statusLabel
+  statusLabel,
+  toDatetimeLocalValue
 } from "./fasting.js";
 
 let actions = {};
@@ -279,6 +280,9 @@ function handleChange(event) {
   if (bind === "fasting-setting") {
     const value = input.type === "checkbox" ? input.checked : input.value;
     actions.updateFastingSetting?.(input.name, value);
+  }
+  if (bind === "fasting-started-at") {
+    actions.updateFastingStartedAt?.(input.value);
   }
 }
 
@@ -633,6 +637,19 @@ export function renderFastingScreen(state) {
              <button class="btn" type="button" data-action="start-fasting" data-kind="eating">Start ${eatingHours}h eat</button>`}
       </div>
     </div>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">Fast started at</h3>
+      <div class="panel">
+        <p class="field-note">${current
+          ? "Backdate this if the current block already began."
+          : "Set when the fast began, then start. Use this if you are already mid-fast."}</p>
+        <label class="field">
+          <span class="field-label">Started at</span>
+          <input class="input" type="datetime-local" data-bind="fasting-started-at" value="${escapeAttr(toDatetimeLocalValue(current?.startedAt))}">
+        </label>
+      </div>
+    </section>
 
     <section class="settings-section">
       <h3 class="settings-heading">Blocks</h3>

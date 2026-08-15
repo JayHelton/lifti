@@ -180,6 +180,36 @@ export function buildNotifyContext({
   };
 }
 
+export function toDatetimeLocalValue(iso, now = new Date()) {
+  const date = iso ? new Date(iso) : new Date(now);
+  if (!Number.isFinite(date.getTime())) return toDatetimeLocalValue(null, now);
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function parseDatetimeLocalValue(value, fallback = new Date().toISOString()) {
+  if (!value) return fallback;
+  const parsed = new Date(value);
+  if (!Number.isFinite(parsed.getTime())) return fallback;
+  return parsed.toISOString();
+}
+
+export function clampStartedAt(iso, now = Date.now()) {
+  const time = new Date(iso).getTime();
+  const current = new Date(now).getTime();
+  if (!Number.isFinite(time)) return new Date(current).toISOString();
+  if (!Number.isFinite(current) || time > current) return new Date(current).toISOString();
+  return new Date(time).toISOString();
+}
+
+export function applyStartedAt(block, startedAt, now = Date.now()) {
+  if (!block) return null;
+  return {
+    ...block,
+    startedAt: clampStartedAt(startedAt, now)
+  };
+}
+
 export function createBlock({ id, kind, hours, startedAt, preferences } = {}) {
   const safeKind = isBlockKind(kind) ? kind : "fasting";
   return {

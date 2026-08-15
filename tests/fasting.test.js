@@ -3,8 +3,10 @@ import test from "node:test";
 import {
   MIN_NOTIFY_LEAD_MINUTES,
   activeBlock,
+  applyStartedAt,
   blockDurationSeconds,
   blockEndsAt,
+  clampStartedAt,
   buildNotificationPayload,
   buildNotifyContext,
   buildNotifySnapshot,
@@ -19,13 +21,15 @@ import {
   isBlockComplete,
   latestRegisteredWeight,
   nextKind,
+  parseDatetimeLocalValue,
   normalizeHours,
   normalizeLeadMinutes,
   normalizePreferences,
   pendingNotifyEvents,
   remainingMs,
   resolveCycle,
-  statusLabel
+  statusLabel,
+  toDatetimeLocalValue
 } from "../fasting.js";
 
 test("normalizeHours clamps to 1–48", () => {
@@ -116,6 +120,26 @@ test("remaining time and almost-done use the planned hours", () => {
   assert.equal(isAlmostDone(block, "2026-08-15T21:50:00.000Z", prefs), true);
   assert.equal(isBlockComplete(block, "2026-08-15T21:59:00.000Z", prefs), false);
   assert.equal(isBlockComplete(block, "2026-08-15T22:00:00.000Z", prefs), true);
+});
+
+test("started-at helpers parse local values and reject the future", () => {
+  const local = "2026-08-15T06:30";
+  const iso = parseDatetimeLocalValue(local);
+  assert.equal(new Date(iso).getTime(), new Date(local).getTime());
+  assert.equal(toDatetimeLocalValue(iso), local);
+
+  const now = "2026-08-15T12:00:00.000Z";
+  assert.equal(clampStartedAt("2026-08-15T10:00:00.000Z", now), "2026-08-15T10:00:00.000Z");
+  assert.equal(clampStartedAt("2026-08-15T13:00:00.000Z", now), now);
+  assert.equal(clampStartedAt("not-a-date", now), now);
+
+  const block = applyStartedAt(
+    createBlock({ id: "fast-1", kind: "fasting", hours: 12, startedAt: "2026-08-15T12:00:00.000Z" }),
+    "2026-08-15T08:00:00.000Z",
+    now
+  );
+  assert.equal(block.startedAt, "2026-08-15T08:00:00.000Z");
+  assert.equal(remainingMs(block, now, { fastingHours: 12 }), 8 * 60 * 60 * 1000);
 });
 
 test("create and close blocks keep planned hours", () => {

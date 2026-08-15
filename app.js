@@ -28,6 +28,7 @@ import { DEFAULT_SETTINGS, defaultSeedData } from "./programs.js";
 import { initUI, render, tickFastingClock } from "./ui.js";
 import {
   activeBlock,
+  applyStartedAt,
   buildNotificationPayload,
   buildNotifySnapshot,
   closeBlock,
@@ -41,6 +42,7 @@ import {
   normalizeHours,
   normalizeLeadMinutes,
   normalizePreferences,
+  parseDatetimeLocalValue,
   pendingNotifyEvents,
   resolveCycle,
   statusLabel
@@ -533,28 +535,52 @@ async function syncFastingNotifySnapshot() {
   registration?.active?.postMessage({ type: "SYNC_FASTING_NOTIFY", snapshot });
 }
 
-async function startFastingBlock(kind) {
+function readFastingStartedAt(fallback = new Date().toISOString()) {
+  const field = document.querySelector("[data-bind=\"fasting-started-at\"]");
+  if (field?.value) return parseDatetimeLocalValue(field.value, fallback);
+  return fallback;
+}
+
+async function startFastingBlock(kind, startedAtOverride) {
   const now = new Date().toISOString();
+  const startedAt = startedAtOverride != null
+    ? parseDatetimeLocalValue(startedAtOverride, now)
+    : readFastingStartedAt(now);
   const hours = hoursForKind(state.fasting, kind);
   const current = activeBlock(state.fastingBlocks);
   if (current) {
     await put("fastingBlocks", closeBlock(current, now));
   }
 
-  const block = createBlock({
+  const block = applyStartedAt(createBlock({
     id: uid("fast"),
     kind,
     hours,
-    startedAt: now,
+    startedAt,
     preferences: state.fasting
-  });
+  }), startedAt, now);
   await put("fastingBlocks", block);
   await persistFastingPreferences({
     lastWarnedBlockId: "",
     lastStartedBlockId: ""
   }, { renderAfter: false });
   await loadData();
+  await maybeAdvanceFastingCycle();
   setToast(`${statusLabel(kind)} ${hours}h started`);
+  renderState();
+}
+
+async function updateFastingStartedAt(value) {
+  const current = activeBlock(state.fastingBlocks);
+  if (!current) return;
+  const next = applyStartedAt(current, parseDatetimeLocalValue(value, current.startedAt));
+  Object.assign(current, next);
+  await put("fastingBlocks", clone(current));
+  await persistFastingPreferences({
+    lastWarnedBlockId: "",
+    lastStartedBlockId: ""
+  }, { renderAfter: false });
+  await maybeAdvanceFastingCycle();
   renderState();
 }
 
@@ -573,7 +599,7 @@ async function stopFastingBlock() {
 
 async function switchFastingBlock() {
   const current = activeBlock(state.fastingBlocks);
-  await startFastingBlock(nextKind(current?.kind));
+  await startFastingBlock(nextKind(current?.kind), new Date().toISOString());
 }
 
 async function setFastingCycle(fastingHours, eatingHours) {
@@ -800,6 +826,7 @@ async function init() {
     startFastingBlock,
     stopFastingBlock,
     switchFastingBlock,
+    updateFastingStartedAt,
     setFastingCycle,
     updateFastingSetting,
     enableFastingNotifications,
