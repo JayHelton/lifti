@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v20";
+const CACHE_VERSION = "v21";
 const CACHE_NAME = `lifti-${CACHE_VERSION}`;
 const FASTING_NOTIFY_TAG = "lifti-fasting-status";
 const FASTING_SCHEDULED_TAG = "lifti-fasting-scheduled";
@@ -134,9 +134,18 @@ function statusFromKind(kind) {
   return kind === "eating" ? "Eating" : "Fasting";
 }
 
+function snapshotEndsMs(snapshot) {
+  const started = new Date(snapshot.startedAt).getTime();
+  const hours = Number(snapshot.hours);
+  if (Number.isFinite(started) && hours > 0) {
+    return started + hours * 60 * 60 * 1000;
+  }
+  return new Date(snapshot.endsAt || 0).getTime();
+}
+
 function notifyContext(snapshot, atMs, event) {
   const started = new Date(snapshot.startedAt).getTime();
-  const ends = new Date(snapshot.endsAt).getTime();
+  const ends = snapshotEndsMs(snapshot);
   const elapsed = Number.isFinite(started) ? Math.max(0, atMs - started) : 0;
   const remaining = Number.isFinite(ends) ? Math.max(0, ends - atMs) : 0;
   const isNextStart = event === "Starting" && Number.isFinite(ends) && atMs >= ends;
@@ -158,7 +167,7 @@ function notifyContext(snapshot, atMs, event) {
 function dueFastingEvents(snapshot, nowMs) {
   if (!snapshot?.enabled || !snapshot.startedAt) return [];
   const startedMs = new Date(snapshot.startedAt).getTime();
-  const endsMs = new Date(snapshot.endsAt || 0).getTime();
+  const endsMs = snapshotEndsMs(snapshot);
   const leadMs = Math.max(5, Number(snapshot.leadMinutes) || 10) * 60 * 1000;
   const intervalMs = Math.max(5, Math.round((Number(snapshot.intervalMinutes) || 10) / 5) * 5) * 60 * 1000;
   const events = [];
@@ -255,7 +264,7 @@ async function scheduleTriggeredNotifications(snapshot) {
   await clearScheduledFastingNotifications();
   if (!snapshot?.enabled || typeof TimestampTrigger === "undefined") return;
 
-  const endsMs = new Date(snapshot.endsAt).getTime();
+  const endsMs = snapshotEndsMs(snapshot);
   const startedMs = new Date(snapshot.startedAt).getTime();
   const leadMs = Math.max(5, Number(snapshot.leadMinutes) || 10) * 60 * 1000;
   const intervalMs = Math.max(5, Math.round((Number(snapshot.intervalMinutes) || 10) / 5) * 5) * 60 * 1000;

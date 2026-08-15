@@ -5,6 +5,7 @@ import {
   MIN_NOTIFY_LEAD_MINUTES,
   activeBlock,
   applyStartedAt,
+  canonicalizeOpenBlocks,
   blockDurationSeconds,
   blockEndsAt,
   clampStartedAt,
@@ -26,6 +27,7 @@ import {
   isReminderDue,
   latestRegisteredWeight,
   nextKind,
+  normalizeFastingBlock,
   parseDatetimeLocalValue,
   normalizeHours,
   normalizeIntervalMinutes,
@@ -160,6 +162,45 @@ test("started-at helpers parse local values and reject the future", () => {
   );
   assert.equal(block.startedAt, "2026-08-15T08:00:00.000Z");
   assert.equal(remainingMs(block, now, { fastingHours: 12 }), 8 * 60 * 60 * 1000);
+
+  const saved = "2026-08-15T12:00:00.000Z";
+  assert.equal(parseDatetimeLocalValue(saved), saved);
+  assert.equal(parseDatetimeLocalValue(saved, now), saved);
+  assert.equal(normalizeFastingBlock({
+    id: "fast-1",
+    kind: "fasting",
+    hours: 12,
+    startedAt: saved,
+    endedAt: null
+  }, now).startedAt, saved);
+
+  const preview = buildPreviewNotificationPayload({
+    preferences: { notifyMessage: "{remaining}", fastingHours: 12 },
+    block,
+    weightLabel: "—",
+    now
+  });
+  assert.equal(preview.body, "8h 00m");
+});
+
+test("active block is the oldest open block and extras are closed", () => {
+  const older = createBlock({
+    id: "fast-old",
+    kind: "fasting",
+    hours: 12,
+    startedAt: "2026-08-15T08:00:00.000Z"
+  });
+  const newer = createBlock({
+    id: "fast-new",
+    kind: "fasting",
+    hours: 12,
+    startedAt: "2026-08-15T12:00:00.000Z"
+  });
+  assert.equal(activeBlock([newer, older])?.id, "fast-old");
+  const reconciled = canonicalizeOpenBlocks([newer, older], "2026-08-15T12:00:00.000Z");
+  assert.equal(reconciled.changed, true);
+  assert.equal(activeBlock(reconciled.blocks)?.id, "fast-old");
+  assert.equal(reconciled.blocks.find((item) => item.id === "fast-new")?.endedAt, "2026-08-15T12:00:00.000Z");
 });
 
 test("create and close blocks keep planned hours", () => {

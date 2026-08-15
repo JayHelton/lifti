@@ -118,6 +118,15 @@ export function render(state = {}) {
 
   root.innerHTML = screen;
 
+  if (activeView === "fasting") {
+    const field = root.querySelector("[data-bind=\"fasting-started-at\"]");
+    const current = activeBlock(state.fastingBlocks);
+    if (field && current && document.activeElement !== field) {
+      field.value = toDatetimeLocalValue(current.startedAt);
+    }
+    tickFastingClock(state);
+  }
+
   if (movedScreen) scrollScreenToTop();
 
   if (activeView === "bodyweight") {
@@ -801,7 +810,7 @@ export function fastingPreviewPayload(state = {}, now = Date.now()) {
 
 export function tickFastingClock(state = {}) {
   const prefs = state.fasting || {};
-  const current = previewBlockFromDraft(state, prefs);
+  const current = activeBlock(state.fastingBlocks) || previewBlockFromDraft(state, prefs);
   const elapsedEl = document.getElementById("fasting-elapsed");
   if (elapsedEl) {
     elapsedEl.textContent = current

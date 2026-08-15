@@ -201,8 +201,14 @@ export function toDatetimeLocalValue(iso, now = new Date()) {
 
 export function parseDatetimeLocalValue(value, fallback = new Date().toISOString()) {
   if (!value) return fallback;
-  const match = String(value).trim().match(
-    /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/
+  const raw = String(value).trim();
+  if (/[zZ]$/.test(raw) || /[+-]\d{2}:\d{2}$/.test(raw)) {
+    const absolute = new Date(raw);
+    if (Number.isFinite(absolute.getTime())) return absolute.toISOString();
+    return fallback;
+  }
+  const match = raw.match(
+    /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/
   );
   if (match) {
     const date = new Date(
@@ -216,7 +222,7 @@ export function parseDatetimeLocalValue(value, fallback = new Date().toISOString
     );
     if (Number.isFinite(date.getTime())) return date.toISOString();
   }
-  const parsed = new Date(value);
+  const parsed = new Date(raw);
   if (Number.isFinite(parsed.getTime())) return parsed.toISOString();
   return fallback;
 }
@@ -264,9 +270,44 @@ export function blockDurationSeconds(block, now = Date.now()) {
   return Math.max(0, Math.round((end - start) / 1000));
 }
 
+export function normalizeFastingBlock(block, now = Date.now()) {
+  if (!block) return null;
+  const startedAt = parseDatetimeLocalValue(block.startedAt, block.startedAt);
+  return {
+    ...block,
+    kind: isBlockKind(block.kind) ? block.kind : "fasting",
+    hours: normalizeHours(block.hours, hoursForKind({}, block.kind)),
+    startedAt: Number.isFinite(new Date(startedAt).getTime())
+      ? clampStartedAt(startedAt, now)
+      : clampStartedAt(new Date(now).toISOString(), now),
+    endedAt: block.endedAt || null
+  };
+}
+
 export function activeBlock(blocks = []) {
   if (!Array.isArray(blocks)) return null;
-  return blocks.find((block) => block && !block.endedAt) || null;
+  const open = blocks.filter((block) => block && !block.endedAt);
+  if (!open.length) return null;
+  return open.reduce((earliest, block) => {
+    if (!earliest) return block;
+    return String(block.startedAt || "") < String(earliest.startedAt || "") ? block : earliest;
+  }, null);
+}
+
+export function canonicalizeOpenBlocks(blocks = [], now = Date.now()) {
+  const list = Array.isArray(blocks) ? blocks.map((block) => ({ ...block })) : [];
+  const open = list.filter((block) => block && !block.endedAt);
+  if (open.length <= 1) return { blocks: list, changed: false };
+  const keep = activeBlock(open);
+  let changed = false;
+  for (const extra of open) {
+    if (!keep || extra.id === keep.id) continue;
+    const index = list.findIndex((block) => block.id === extra.id);
+    if (index < 0) continue;
+    list[index] = closeBlock(extra, extra.startedAt || new Date(now).toISOString());
+    changed = true;
+  }
+  return { blocks: list, changed };
 }
 
 export function resolveCycle(blocks = [], preferences, now = Date.now(), idFactory) {
