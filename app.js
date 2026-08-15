@@ -66,6 +66,7 @@ const state = {
   runs: [],
   fastingBlocks: [],
   fasting: structuredClone(DEFAULT_FASTING_PREFERENCES),
+  fastingStartedAtDraft: "",
   notifyPermission: typeof Notification === "undefined" ? "unsupported" : Notification.permission,
   settings: structuredClone(DEFAULT_SETTINGS),
   historyFilters: {
@@ -538,6 +539,9 @@ async function syncFastingNotifySnapshot() {
 function readFastingStartedAt(fallback = new Date().toISOString()) {
   const field = document.querySelector("[data-bind=\"fasting-started-at\"]");
   if (field?.value) return parseDatetimeLocalValue(field.value, fallback);
+  if (state.fastingStartedAtDraft) {
+    return parseDatetimeLocalValue(state.fastingStartedAtDraft, fallback);
+  }
   return fallback;
 }
 
@@ -560,6 +564,7 @@ async function startFastingBlock(kind, startedAtOverride) {
     preferences: state.fasting
   }), startedAt, now);
   await put("fastingBlocks", block);
+  state.fastingStartedAtDraft = "";
   await persistFastingPreferences({
     lastWarnedBlockId: "",
     lastStartedBlockId: ""
@@ -571,17 +576,26 @@ async function startFastingBlock(kind, startedAtOverride) {
 }
 
 async function updateFastingStartedAt(value) {
+  state.fastingStartedAtDraft = String(value || "");
   const current = activeBlock(state.fastingBlocks);
-  if (!current) return;
+  if (!current) {
+    tickFastingClock(state);
+    return;
+  }
+
   const next = applyStartedAt(current, parseDatetimeLocalValue(value, current.startedAt));
-  Object.assign(current, next);
+  current.startedAt = next.startedAt;
+  tickFastingClock(state);
+
   await put("fastingBlocks", clone(current));
   await persistFastingPreferences({
     lastWarnedBlockId: "",
     lastStartedBlockId: ""
   }, { renderAfter: false });
-  await maybeAdvanceFastingCycle();
-  renderState();
+  if (isBlockComplete(current, Date.now(), state.fasting)) {
+    await maybeAdvanceFastingCycle();
+    renderState();
+  }
 }
 
 async function stopFastingBlock() {

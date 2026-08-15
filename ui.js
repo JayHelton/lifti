@@ -18,6 +18,7 @@ import {
   formatWeightLabel,
   latestRegisteredWeight,
   nextKind,
+  parseDatetimeLocalValue,
   remainingMs,
   statusLabel,
   toDatetimeLocalValue
@@ -294,6 +295,9 @@ function handleInput(event) {
   }
   if (input.dataset.bind === "fasting-setting" && input.name === "notifyMessage") {
     actions.updateFastingSetting?.("notifyMessage", input.value);
+  }
+  if (input.dataset.bind === "fasting-started-at") {
+    actions.updateFastingStartedAt?.(input.value);
   }
 }
 
@@ -599,7 +603,18 @@ export function renderFastingScreen(state) {
   const weightLabel = formatWeightLabel(latestRegisteredWeight(state.bodyweight || []), unit);
   const fastingHours = hoursForKind(prefs, "fasting");
   const eatingHours = hoursForKind(prefs, "eating");
-  const remaining = current ? remainingMs(current, Date.now(), prefs) : 0;
+  const previewStart = !current && state.fastingStartedAtDraft
+    ? {
+      kind: "fasting",
+      hours: fastingHours,
+      startedAt: parseDatetimeLocalValue(state.fastingStartedAtDraft)
+    }
+    : null;
+  const remaining = current
+    ? remainingMs(current, Date.now(), prefs)
+    : previewStart
+      ? remainingMs(previewStart, Date.now(), prefs)
+      : 0;
   const previewBlock = current || {
     kind: "fasting",
     hours: fastingHours,
@@ -646,7 +661,7 @@ export function renderFastingScreen(state) {
           : "Set when the fast began, then start. Use this if you are already mid-fast."}</p>
         <label class="field">
           <span class="field-label">Started at</span>
-          <input class="input" type="datetime-local" data-bind="fasting-started-at" value="${escapeAttr(toDatetimeLocalValue(current?.startedAt))}">
+          <input class="input" type="datetime-local" step="60" data-bind="fasting-started-at" value="${escapeAttr(toDatetimeLocalValue(current?.startedAt || (state.fastingStartedAtDraft ? parseDatetimeLocalValue(state.fastingStartedAtDraft) : "")))}">
         </label>
       </div>
     </section>
@@ -745,9 +760,20 @@ function notifyPermissionLabel(permission) {
   return "Not asked";
 }
 
+function previewBlockFromDraft(state, prefs) {
+  const current = activeBlock(state.fastingBlocks);
+  if (current) return current;
+  if (!state.fastingStartedAtDraft) return null;
+  return {
+    kind: "fasting",
+    hours: hoursForKind(prefs, "fasting"),
+    startedAt: parseDatetimeLocalValue(state.fastingStartedAtDraft)
+  };
+}
+
 export function tickFastingClock(state = {}) {
   const prefs = state.fasting || {};
-  const current = activeBlock(state.fastingBlocks);
+  const current = previewBlockFromDraft(state, prefs);
   const elapsedEl = document.getElementById("fasting-elapsed");
   if (elapsedEl) {
     elapsedEl.textContent = current

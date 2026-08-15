@@ -189,9 +189,24 @@ export function toDatetimeLocalValue(iso, now = new Date()) {
 
 export function parseDatetimeLocalValue(value, fallback = new Date().toISOString()) {
   if (!value) return fallback;
+  const match = String(value).trim().match(
+    /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/
+  );
+  if (match) {
+    const date = new Date(
+      Number(match[1]),
+      Number(match[2]) - 1,
+      Number(match[3]),
+      Number(match[4]),
+      Number(match[5]),
+      Number(match[6] || 0),
+      0
+    );
+    if (Number.isFinite(date.getTime())) return date.toISOString();
+  }
   const parsed = new Date(value);
-  if (!Number.isFinite(parsed.getTime())) return fallback;
-  return parsed.toISOString();
+  if (Number.isFinite(parsed.getTime())) return parsed.toISOString();
+  return fallback;
 }
 
 export function clampStartedAt(iso, now = Date.now()) {

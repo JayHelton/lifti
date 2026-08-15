@@ -125,8 +125,12 @@ test("remaining time and almost-done use the planned hours", () => {
 test("started-at helpers parse local values and reject the future", () => {
   const local = "2026-08-15T06:30";
   const iso = parseDatetimeLocalValue(local);
-  assert.equal(new Date(iso).getTime(), new Date(local).getTime());
+  assert.equal(iso, new Date(2026, 7, 15, 6, 30, 0, 0).toISOString());
   assert.equal(toDatetimeLocalValue(iso), local);
+  assert.equal(
+    parseDatetimeLocalValue("2026-08-15T06:30:00"),
+    new Date(2026, 7, 15, 6, 30, 0, 0).toISOString()
+  );
 
   const now = "2026-08-15T12:00:00.000Z";
   assert.equal(clampStartedAt("2026-08-15T10:00:00.000Z", now), "2026-08-15T10:00:00.000Z");
