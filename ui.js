@@ -208,7 +208,10 @@ function handleClick(event) {
   if (action === "delete-bodyweight" && confirm("Delete this bodyweight entry?")) {
     actions.deleteBodyweight?.(button.dataset.id);
   }
-  if (action === "start-fasting") actions.startFastingBlock?.(button.dataset.kind);
+  if (action === "start-fasting") {
+    const note = root.querySelector(`textarea[data-bind="fasting-note"][data-kind="${button.dataset.kind}"]`)?.value;
+    actions.startFastingBlock?.(button.dataset.kind, note);
+  }
   if (action === "stop-fasting") actions.stopFastingBlock?.();
   if (action === "switch-fasting") actions.switchFastingBlock?.();
   if (action === "enable-fasting-notify") actions.enableFastingNotifications?.();
@@ -673,7 +676,10 @@ export function renderFastingScreen(state) {
           <textarea class="input" name="notifyMessage" data-bind="fasting-setting" rows="3" placeholder="{status} for {elapsed}. Weight {weight}.">${escapeHtml(prefs.notifyMessage || "")}</textarea>
         </label>
         <p class="field-note">Tokens: ${NOTIFY_TOKENS.map((token) => `{${token}}`).join(" ")}</p>
-        <p class="fasting-preview" id="fasting-message-preview">${escapeHtml(preview)}</p>
+        <div class="field">
+          <span class="field-label">Preview</span>
+          <p class="fasting-preview" id="fasting-message-preview">${escapeHtml(preview)}</p>
+        </div>
         <button class="btn" type="button" data-action="test-fasting-notify">Send test ping</button>
       </div>
     </section>

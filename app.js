@@ -526,15 +526,29 @@ async function syncFastingNotifySnapshot() {
   registration?.active?.postMessage({ type: "SYNC_FASTING_NOTIFY", snapshot });
 }
 
-async function startFastingBlock(kind) {
+function readFastingDraft(kind, fallback) {
+  const field = document.querySelector(`textarea[data-bind="fasting-note"][data-kind="${kind}"]`);
+  if (field) return field.value;
+  if (fallback != null) return String(fallback);
+  return kind === "eating" ? state.fasting.eatingNote : state.fasting.fastingNote;
+}
+
+async function startFastingBlock(kind, noteOverride) {
   const now = new Date().toISOString();
+  const note = noteOverride != null ? String(noteOverride) : readFastingDraft(kind);
+  const draftPartial = kind === "eating" ? { eatingNote: note } : { fastingNote: note };
+  state.fasting = normalizePreferences({
+    ...state.fasting,
+    ...draftPartial,
+    lastNotifiedAt: ""
+  });
+
   const current = activeBlock(state.fastingBlocks);
   if (current) {
     const finished = closeBlock(current, now);
     await put("fastingBlocks", finished);
   }
 
-  const note = kind === "eating" ? state.fasting.eatingNote : state.fasting.fastingNote;
   const block = createBlock({
     id: uid("fast"),
     kind,
@@ -542,7 +556,7 @@ async function startFastingBlock(kind) {
     startedAt: now
   });
   await put("fastingBlocks", block);
-  await persistFastingPreferences({ lastNotifiedAt: "" }, { renderAfter: false });
+  await persistFastingPreferences({ ...draftPartial, lastNotifiedAt: "" }, { renderAfter: false });
   await loadData();
   setToast(`${statusLabel(kind)} started`);
   renderState();
@@ -562,14 +576,19 @@ async function stopFastingBlock() {
 async function switchFastingBlock() {
   const current = activeBlock(state.fastingBlocks);
   const nextKind = current?.kind === "eating" ? "fasting" : "eating";
-  await startFastingBlock(nextKind);
+  await startFastingBlock(nextKind, readFastingDraft(nextKind));
 }
 
 async function updateFastingDraft(kind, note) {
-  const partial = kind === "eating" ? { eatingNote: note } : { fastingNote: note };
+  const text = String(note ?? "");
+  const partial = kind === "eating" ? { eatingNote: text } : { fastingNote: text };
+  state.fasting = normalizePreferences({
+    ...state.fasting,
+    ...partial
+  });
   const current = activeBlock(state.fastingBlocks);
   if (current && current.kind === kind) {
-    current.note = String(note ?? "");
+    current.note = text;
     await put("fastingBlocks", clone(current));
   }
   await persistFastingPreferences(partial, { renderAfter: false });
