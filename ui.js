@@ -4,6 +4,19 @@ import {
   formatPrescription as formatPrescriptionCanonical
 } from "./completions.js";
 import { formatTrend, sortBodyweightAscending, weightTrend } from "./bodyweight.js";
+import {
+  MIN_NOTIFY_INTERVAL_MINUTES,
+  NOTIFY_TOKENS,
+  activeBlock,
+  blockDurationSeconds,
+  buildNotificationPayload,
+  elapsedMs,
+  formatElapsed,
+  formatElapsedClock,
+  formatWeightLabel,
+  latestRegisteredWeight,
+  statusLabel
+} from "./fasting.js";
 
 let actions = {};
 let root;
@@ -17,6 +30,7 @@ let lastSelectedDay = null;
 const VIEWS = [
   { id: "workout", label: "Workout", icon: iconWorkout },
   { id: "bodyweight", label: "Weight", icon: iconBodyweight },
+  { id: "fasting", label: "Fast", icon: iconFasting },
   { id: "history", label: "History", icon: iconHistory },
   { id: "settings", label: "Settings", icon: iconSettings }
 ];
@@ -26,10 +40,12 @@ const ACTIVITY_TYPES = [
   { id: "completions", label: "Exercises" },
   { id: "workouts", label: "Workouts" },
   { id: "runs", label: "Runs" },
-  { id: "bodyweight", label: "Weight" }
+  { id: "bodyweight", label: "Weight" },
+  { id: "fasting", label: "Fast" }
 ];
 
-const APP_VERSION = "3.0";
+const APP_VERSION = "3.1";
+const FASTING_INTERVAL_PRESETS = [10, 15, 30, 60, 120];
 
 export function initUI(nextActions) {
   actions = nextActions || {};
@@ -88,6 +104,7 @@ export function render(state = {}) {
   let screen = "";
   if (activeView === "workout") screen = renderWorkoutScreen(state);
   if (activeView === "bodyweight") screen = renderBodyweightScreen(state);
+  if (activeView === "fasting") screen = renderFastingScreen(state);
   if (activeView === "history") screen = renderHistoryScreen(state);
   if (activeView === "settings") screen = renderSettingsScreen(state);
 
@@ -191,6 +208,14 @@ function handleClick(event) {
   if (action === "delete-bodyweight" && confirm("Delete this bodyweight entry?")) {
     actions.deleteBodyweight?.(button.dataset.id);
   }
+  if (action === "start-fasting") actions.startFastingBlock?.(button.dataset.kind);
+  if (action === "stop-fasting") actions.stopFastingBlock?.();
+  if (action === "switch-fasting") actions.switchFastingBlock?.();
+  if (action === "enable-fasting-notify") actions.enableFastingNotifications?.();
+  if (action === "test-fasting-notify") actions.sendTestFastingNotification?.();
+  if (action === "set-fasting-interval") {
+    actions.updateFastingSetting?.("notifyIntervalMinutes", button.dataset.minutes);
+  }
 }
 
 function handleSubmit(event) {
@@ -244,12 +269,25 @@ function handleChange(event) {
   if (bind === "bodyweight") {
     actions.updateBodyweight?.(input.dataset.id, input.dataset.field, input.value);
   }
+  if (bind === "fasting-setting") {
+    const value = input.type === "checkbox" ? input.checked : input.value;
+    actions.updateFastingSetting?.(input.name, value);
+  }
 }
 
 function handleInput(event) {
   const input = event.target;
-  if (input.dataset.bind !== "history-filter" || input.name !== "query") return;
-  actions.setHistoryFilter?.({ query: input.value });
+  if (input.dataset.bind === "history-filter" && input.name === "query") {
+    actions.setHistoryFilter?.({ query: input.value });
+    return;
+  }
+  if (input.dataset.bind === "fasting-note") {
+    actions.updateFastingDraft?.(input.dataset.kind, input.value);
+    return;
+  }
+  if (input.dataset.bind === "fasting-setting" && input.name === "notifyMessage") {
+    actions.updateFastingSetting?.("notifyMessage", input.value);
+  }
 }
 
 export function renderWorkoutScreen(state) {
@@ -545,6 +583,157 @@ export function renderBodyweightScreen(state) {
   </section>`;
 }
 
+export function renderFastingScreen(state) {
+  const prefs = state.fasting || {};
+  const blocks = Array.isArray(state.fastingBlocks) ? state.fastingBlocks : [];
+  const current = activeBlock(blocks);
+  const past = blocks.filter((block) => block.endedAt);
+  const unit = state.settings?.unit || "lb";
+  const weightLabel = formatWeightLabel(latestRegisteredWeight(state.bodyweight || []), unit);
+  const elapsed = current ? elapsedMs(current.startedAt) : 0;
+  const previewBlock = current || {
+    kind: "fasting",
+    note: prefs.fastingNote || "",
+    startedAt: new Date().toISOString()
+  };
+  const preview = buildNotificationPayload({
+    preferences: prefs,
+    block: previewBlock,
+    weightLabel
+  }).body;
+  const permission = state.notifyPermission || "default";
+  const interval = Number(prefs.notifyIntervalMinutes) || MIN_NOTIFY_INTERVAL_MINUTES;
+
+  return `<section class="screen fasting-screen">
+    <header class="screen-header">
+      <h2 class="screen-title">Fasting</h2>
+      <p class="screen-subtitle">${current
+        ? `${escapeHtml(statusLabel(current.kind))} · latest weight ${escapeHtml(weightLabel)}`
+        : `Idle timer · latest weight ${escapeHtml(weightLabel)}`}</p>
+    </header>
+
+    <div class="fasting-timer-card${current ? ` is-${current.kind}` : ""}">
+      <div class="fasting-status">${current ? escapeHtml(statusLabel(current.kind)) : "Idle"}</div>
+      <div class="fasting-elapsed" id="fasting-elapsed">${formatElapsedClock(elapsed)}</div>
+      <p class="fasting-timer-note">${current
+        ? escapeHtml(current.note || "No note for this block.")
+        : "Start an eating or not-eating block. Notes stay free-form."}</p>
+      <div class="button-row">
+        ${current
+          ? `<button class="btn btn-primary" type="button" data-action="switch-fasting">Switch to ${current.kind === "eating" ? "not eating" : "eating"}</button>
+             <button class="btn" type="button" data-action="stop-fasting">Stop</button>`
+          : `<button class="btn btn-primary" type="button" data-action="start-fasting" data-kind="fasting">Start not eating</button>
+             <button class="btn" type="button" data-action="start-fasting" data-kind="eating">Start eating</button>`}
+      </div>
+    </div>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">Blocks</h3>
+      <div class="panel">
+        <p class="field-note">Eating and not-eating blocks are free-form text. Starting a block uses that note.</p>
+        <label class="field">
+          <span class="field-label">Eating</span>
+          <textarea class="input" data-bind="fasting-note" data-kind="eating" rows="3" placeholder="Lunch window, protein first">${escapeHtml(prefs.eatingNote || "")}</textarea>
+        </label>
+        <label class="field">
+          <span class="field-label">Not eating</span>
+          <textarea class="input" data-bind="fasting-note" data-kind="fasting" rows="3" placeholder="Water, black coffee, electrolytes">${escapeHtml(prefs.fastingNote || "")}</textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">Status pings</h3>
+      <div class="panel">
+        <label class="fasting-check">
+          <input type="checkbox" name="notifyEnabled" data-bind="fasting-setting"${prefs.notifyEnabled ? " checked" : ""}>
+          <span>Send fasting status notifications</span>
+        </label>
+        <div class="settings-row">
+          <span class="settings-label">Permission</span>
+          <span class="settings-value">${escapeHtml(notifyPermissionLabel(permission))}</span>
+        </div>
+        ${permission !== "granted"
+          ? `<button class="btn btn-ghost" type="button" data-action="enable-fasting-notify">Allow notifications</button>`
+          : ""}
+        <label class="field">
+          <span class="field-label">Interval (minutes)</span>
+          <input class="input" type="number" name="notifyIntervalMinutes" min="${MIN_NOTIFY_INTERVAL_MINUTES}" step="1" value="${escapeAttr(interval)}" data-bind="fasting-setting">
+        </label>
+        <div class="filter-chips" role="group" aria-label="Notification interval">
+          ${FASTING_INTERVAL_PRESETS.map((minutes) => {
+            const active = interval === minutes ? " active" : "";
+            const label = minutes >= 60 ? `${minutes / 60}h` : `${minutes}m`;
+            return `<button class="chip${active}" type="button" data-action="set-fasting-interval" data-minutes="${minutes}">${label}</button>`;
+          }).join("")}
+        </div>
+        <p class="field-note">Minimum ${MIN_NOTIFY_INTERVAL_MINUTES} minutes. Pings start after the first interval.</p>
+        <label class="field">
+          <span class="field-label">Push message</span>
+          <textarea class="input" name="notifyMessage" data-bind="fasting-setting" rows="3" placeholder="{status} for {elapsed}. Weight {weight}.">${escapeHtml(prefs.notifyMessage || "")}</textarea>
+        </label>
+        <p class="field-note">Tokens: ${NOTIFY_TOKENS.map((token) => `{${token}}`).join(" ")}</p>
+        <p class="fasting-preview" id="fasting-message-preview">${escapeHtml(preview)}</p>
+        <button class="btn" type="button" data-action="test-fasting-notify">Send test ping</button>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <h3 class="settings-heading">Log</h3>
+      ${past.length
+        ? `<ul class="fasting-log">${past.map(renderFastingLogRow).join("")}</ul>`
+        : `<div class="empty-state compact"><p class="empty-text">Finished eating and not-eating blocks will land here.</p></div>`}
+    </section>
+  </section>`;
+}
+
+function renderFastingLogRow(block) {
+  const duration = formatElapsed(blockDurationSeconds(block) * 1000);
+  return `<li class="fasting-log-row">
+    <div>
+      <div class="history-row-top">
+        <span class="history-time">${escapeHtml(formatDateTime(block.startedAt))}</span>
+        <span class="history-type">${escapeHtml(statusLabel(block.kind))}</span>
+      </div>
+      <div class="history-row-title">${escapeHtml(block.note || "No note")}</div>
+      <div class="history-row-meta">${escapeHtml(duration)}</div>
+    </div>
+    <button class="btn-overflow" type="button" data-action="delete-history" data-type="fasting" data-id="${escapeAttr(block.id)}" aria-label="Delete fasting block">Delete</button>
+  </li>`;
+}
+
+function notifyPermissionLabel(permission) {
+  if (permission === "granted") return "Allowed";
+  if (permission === "denied") return "Blocked";
+  if (permission === "unsupported") return "Unavailable";
+  return "Not asked";
+}
+
+export function tickFastingClock(state = {}) {
+  const current = activeBlock(state.fastingBlocks);
+  const elapsedEl = document.getElementById("fasting-elapsed");
+  if (elapsedEl) {
+    elapsedEl.textContent = current ? formatElapsedClock(elapsedMs(current.startedAt)) : "00:00:00";
+  }
+
+  const previewEl = document.getElementById("fasting-message-preview");
+  if (!previewEl) return;
+  const weightLabel = formatWeightLabel(
+    latestRegisteredWeight(state.bodyweight || []),
+    state.settings?.unit || "lb"
+  );
+  const previewBlock = current || {
+    kind: "fasting",
+    note: state.fasting?.fastingNote || "",
+    startedAt: new Date().toISOString()
+  };
+  previewEl.textContent = buildNotificationPayload({
+    preferences: state.fasting,
+    block: previewBlock,
+    weightLabel
+  }).body;
+}
+
 function renderBodyweightRow(item) {
   return `<li class="bodyweight-row">
     <div class="bodyweight-fields">
@@ -764,6 +953,20 @@ function buildHistoryItems(state) {
     });
   });
 
+  (state.fastingBlocks || []).forEach((block) => {
+    items.push({
+      id: block.id,
+      type: "fasting",
+      deleteType: "fasting",
+      when: block.endedAt || block.startedAt,
+      title: statusLabel(block.kind),
+      subtitle: formatElapsed(blockDurationSeconds(block) * 1000),
+      prescription: block.note || "",
+      exerciseName: statusLabel(block.kind),
+      programDay: ""
+    });
+  });
+
   return items;
 }
 
@@ -821,6 +1024,7 @@ function historyTypeLabel(type) {
   if (type === "workout") return "Legacy workout";
   if (type === "run") return "Run";
   if (type === "bodyweight") return "Bodyweight";
+  if (type === "fasting") return "Fasting";
   return type;
 }
 
@@ -978,6 +1182,23 @@ const SPRITE_HOURGLASS = [
   [14, 2, 13]
 ];
 
+const SPRITE_FORK = [
+  [1, 2, 2], [1, 4, 4], [1, 6, 6], [1, 8, 8],
+  [2, 2, 2], [2, 4, 4], [2, 6, 6], [2, 8, 8],
+  [3, 2, 2], [3, 4, 4], [3, 6, 6], [3, 8, 8],
+  [4, 2, 8],
+  [5, 2, 8],
+  [6, 4, 6],
+  [7, 4, 6],
+  [8, 4, 6],
+  [9, 4, 6],
+  [10, 4, 6],
+  [11, 4, 6],
+  [12, 4, 6],
+  [13, 3, 7],
+  [14, 3, 7]
+];
+
 const SPRITE_GEAR = [
   [0, 3, 5], [0, 10, 12],
   [1, 3, 5], [1, 10, 12],
@@ -1022,6 +1243,10 @@ function iconBodyweight() {
 
 function iconHistory() {
   return pixelIcon(SPRITE_HOURGLASS);
+}
+
+function iconFasting() {
+  return pixelIcon(SPRITE_FORK);
 }
 
 function iconSettings() {

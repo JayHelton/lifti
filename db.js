@@ -1,6 +1,6 @@
 const DB_NAME = "liftiDB";
-const DB_VERSION = 2;
-export const STORES = ["templates", "sessions", "exerciseLibrary", "bodyweight", "runs", "settings", "completions"];
+const DB_VERSION = 3;
+export const STORES = ["templates", "sessions", "exerciseLibrary", "bodyweight", "runs", "settings", "completions", "fastingBlocks"];
 
 let dbPromise;
 
@@ -54,6 +54,10 @@ export function openDB() {
         store.createIndex("completedAt", "completedAt");
         store.createIndex("programDayId", "programDayId");
         store.createIndex("exerciseId", "exerciseId");
+      }
+      if (!db.objectStoreNames.contains("fastingBlocks")) {
+        const store = db.createObjectStore("fastingBlocks", { keyPath: "id" });
+        store.createIndex("startedAt", "startedAt");
       }
     };
 

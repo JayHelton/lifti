@@ -25,14 +25,28 @@ import {
 } from "./completions.js";
 import { buildActiveProgramExport, validateProgramData } from "./program-io.js";
 import { DEFAULT_SETTINGS, defaultSeedData } from "./programs.js";
-import { initUI, render } from "./ui.js";
+import { initUI, render, tickFastingClock } from "./ui.js";
+import {
+  activeBlock,
+  buildNotificationPayload,
+  buildNotifySnapshot,
+  closeBlock,
+  createBlock,
+  DEFAULT_FASTING_PREFERENCES,
+  formatWeightLabel,
+  isNotificationDue,
+  latestRegisteredWeight,
+  normalizePreferences,
+  statusLabel
+} from "./fasting.js";
 
 export const FEATURES = {
   programGenerators: false
 };
 
-const VALID_VIEWS = ["workout", "bodyweight", "history", "settings"];
+const VALID_VIEWS = ["workout", "bodyweight", "fasting", "history", "settings"];
 const TOAST_MS = 2400;
+const FASTING_TICK_MS = 1000;
 
 const state = {
   activeView: initialView(),
@@ -42,6 +56,9 @@ const state = {
   sessions: [],
   bodyweight: [],
   runs: [],
+  fastingBlocks: [],
+  fasting: structuredClone(DEFAULT_FASTING_PREFERENCES),
+  notifyPermission: typeof Notification === "undefined" ? "unsupported" : Notification.permission,
   settings: structuredClone(DEFAULT_SETTINGS),
   historyFilters: {
     query: "",
@@ -62,6 +79,8 @@ const state = {
 
 let deferredInstallPrompt = null;
 let toastTimer = null;
+let fastingTickTimer = null;
+let fastingNotifyLock = false;
 
 function initialView() {
   const fromHash = window.location.hash.replace("#", "");
@@ -147,6 +166,11 @@ async function loadData() {
   state.sessions = sortByDateDesc(await getAll("sessions"), "startedAt");
   state.bodyweight = sortByDateDesc(await getAll("bodyweight"), "date");
   state.runs = sortByDateDesc(await getAll("runs"), "startTime");
+  state.fastingBlocks = sortByDateDesc(await getAll("fastingBlocks"), "startedAt");
+  state.fasting = normalizePreferences(
+    await getSetting("fasting", structuredClone(DEFAULT_FASTING_PREFERENCES))
+  );
+  state.notifyPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
   state.settings = await getSetting("preferences", structuredClone(DEFAULT_SETTINGS));
 
   const normalizedDay = normalizeSelectedDay(state.selectedDay, state.templates);
@@ -282,13 +306,15 @@ async function deleteHistoryItem(type, id) {
     completion: "completions",
     workout: "sessions",
     run: "runs",
-    bodyweight: "bodyweight"
+    bodyweight: "bodyweight",
+    fasting: "fastingBlocks"
   };
   const storeName = storeByType[type];
   if (!storeName) return;
 
   await remove(storeName, id);
   await loadData();
+  await syncFastingNotifySnapshot();
   renderState();
 }
 
@@ -306,6 +332,7 @@ async function addBodyweight(date, weight) {
     createdAt: new Date().toISOString()
   });
   await loadData();
+  await syncFastingNotifySnapshot();
   setToast("Bodyweight saved");
   renderState();
 }
@@ -321,6 +348,7 @@ async function updateBodyweight(id, field, value) {
   }
   await put("bodyweight", clone(record));
   await loadData();
+  await syncFastingNotifySnapshot();
   renderState();
 }
 
@@ -328,6 +356,7 @@ async function deleteBodyweight(id) {
   if (!id) return;
   await remove("bodyweight", id);
   await loadData();
+  await syncFastingNotifySnapshot();
   setToast("Bodyweight entry deleted");
   renderState();
 }
@@ -454,6 +483,230 @@ async function clearLocalData() {
   renderState();
 }
 
+function currentWeightLabel() {
+  return formatWeightLabel(
+    latestRegisteredWeight(state.bodyweight),
+    state.settings?.unit || "lb"
+  );
+}
+
+async function persistFastingPreferences(partial = {}, { renderAfter = true } = {}) {
+  state.fasting = normalizePreferences({
+    ...state.fasting,
+    ...partial
+  });
+  await setSetting("fasting", clone(state.fasting));
+  await syncFastingNotifySnapshot();
+  await registerFastingPeriodicSync();
+  if (renderAfter) renderState();
+}
+
+async function registerFastingPeriodicSync() {
+  try {
+    const registration = await navigator.serviceWorker?.ready;
+    if (!registration?.periodicSync || !state.fasting.notifyEnabled) return;
+    await registration.periodicSync.register("fasting-status", {
+      minInterval: Math.max(10, state.fasting.notifyIntervalMinutes) * 60 * 1000
+    });
+  } catch {
+    // Periodic background sync is optional; the in-app timer still runs.
+  }
+}
+
+async function syncFastingNotifySnapshot() {
+  const snapshot = buildNotifySnapshot({
+    preferences: state.fasting,
+    block: activeBlock(state.fastingBlocks),
+    weightLabel: currentWeightLabel()
+  });
+  await setSetting("fastingNotifySnapshot", snapshot);
+  const registration = navigator.serviceWorker
+    ? await navigator.serviceWorker.ready.catch(() => null)
+    : null;
+  registration?.active?.postMessage({ type: "SYNC_FASTING_NOTIFY", snapshot });
+}
+
+async function startFastingBlock(kind) {
+  const now = new Date().toISOString();
+  const current = activeBlock(state.fastingBlocks);
+  if (current) {
+    const finished = closeBlock(current, now);
+    await put("fastingBlocks", finished);
+  }
+
+  const note = kind === "eating" ? state.fasting.eatingNote : state.fasting.fastingNote;
+  const block = createBlock({
+    id: uid("fast"),
+    kind,
+    note,
+    startedAt: now
+  });
+  await put("fastingBlocks", block);
+  await persistFastingPreferences({ lastNotifiedAt: "" }, { renderAfter: false });
+  await loadData();
+  setToast(`${statusLabel(kind)} started`);
+  renderState();
+}
+
+async function stopFastingBlock() {
+  const current = activeBlock(state.fastingBlocks);
+  if (!current) return;
+  const finished = closeBlock(current, new Date().toISOString());
+  await put("fastingBlocks", finished);
+  await persistFastingPreferences({ lastNotifiedAt: "" }, { renderAfter: false });
+  await loadData();
+  setToast("Timer stopped");
+  renderState();
+}
+
+async function switchFastingBlock() {
+  const current = activeBlock(state.fastingBlocks);
+  const nextKind = current?.kind === "eating" ? "fasting" : "eating";
+  await startFastingBlock(nextKind);
+}
+
+async function updateFastingDraft(kind, note) {
+  const partial = kind === "eating" ? { eatingNote: note } : { fastingNote: note };
+  const current = activeBlock(state.fastingBlocks);
+  if (current && current.kind === kind) {
+    current.note = String(note ?? "");
+    await put("fastingBlocks", clone(current));
+  }
+  await persistFastingPreferences(partial, { renderAfter: false });
+}
+
+async function updateFastingSetting(field, value) {
+  if (field === "notifyIntervalMinutes") {
+    await persistFastingPreferences({ notifyIntervalMinutes: value });
+    return;
+  }
+  if (field === "notifyMessage") {
+    await persistFastingPreferences({ notifyMessage: value }, { renderAfter: false });
+    return;
+  }
+  if (field === "notifyEnabled") {
+    const enabled = Boolean(value);
+    if (enabled) {
+      const permission = await requestNotifyPermission();
+      if (permission !== "granted") {
+        await persistFastingPreferences({ notifyEnabled: false });
+        setToast(permission === "unsupported" ? "Notifications unavailable" : "Notifications blocked");
+        renderState();
+        return;
+      }
+    }
+    await persistFastingPreferences({ notifyEnabled: enabled });
+  }
+}
+
+async function requestNotifyPermission() {
+  if (typeof Notification === "undefined") {
+    state.notifyPermission = "unsupported";
+    return "unsupported";
+  }
+  if (Notification.permission === "granted") {
+    state.notifyPermission = "granted";
+    return "granted";
+  }
+  if (Notification.permission === "denied") {
+    state.notifyPermission = "denied";
+    return "denied";
+  }
+  const permission = await Notification.requestPermission();
+  state.notifyPermission = permission;
+  return permission;
+}
+
+async function enableFastingNotifications() {
+  const permission = await requestNotifyPermission();
+  if (permission !== "granted") {
+    setToast(permission === "unsupported" ? "Notifications unavailable" : "Notifications blocked");
+    renderState();
+    return;
+  }
+  await persistFastingPreferences({ notifyEnabled: true });
+  setToast("Status pings on");
+  renderState();
+}
+
+async function showFastingNotification(payload, { test = false } = {}) {
+  if (typeof Notification === "undefined") return false;
+  if (Notification.permission !== "granted") return false;
+
+  const options = {
+    body: payload.body,
+    tag: test ? "lifti-fasting-test" : payload.tag,
+    renotify: true,
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    data: { view: "fasting" }
+  };
+
+  const registration = navigator.serviceWorker
+    ? await navigator.serviceWorker.ready.catch(() => null)
+    : null;
+  if (registration?.showNotification) {
+    await registration.showNotification(payload.title, options);
+    return true;
+  }
+  new Notification(payload.title, options);
+  return true;
+}
+
+async function sendTestFastingNotification() {
+  const permission = await requestNotifyPermission();
+  if (permission !== "granted") {
+    setToast(permission === "unsupported" ? "Notifications unavailable" : "Allow notifications first");
+    renderState();
+    return;
+  }
+  const payload = buildNotificationPayload({
+    preferences: state.fasting,
+    block: activeBlock(state.fastingBlocks) || createBlock({
+      kind: "fasting",
+      note: state.fasting.fastingNote,
+      startedAt: new Date().toISOString()
+    }),
+    weightLabel: currentWeightLabel()
+  });
+  await showFastingNotification(payload, { test: true });
+  setToast("Test ping sent");
+  renderState();
+}
+
+async function maybeSendFastingNotification() {
+  if (fastingNotifyLock) return;
+  const current = activeBlock(state.fastingBlocks);
+  if (!current || !state.fasting.notifyEnabled) return;
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+  if (!isNotificationDue(state.fasting.lastNotifiedAt, state.fasting.notifyIntervalMinutes, Date.now(), current.startedAt)) {
+    return;
+  }
+
+  fastingNotifyLock = true;
+  try {
+    const payload = buildNotificationPayload({
+      preferences: state.fasting,
+      block: current,
+      weightLabel: currentWeightLabel()
+    });
+    const shown = await showFastingNotification(payload);
+    if (shown) {
+      await persistFastingPreferences({ lastNotifiedAt: new Date().toISOString() }, { renderAfter: false });
+    }
+  } finally {
+    fastingNotifyLock = false;
+  }
+}
+
+function startFastingClocks() {
+  if (fastingTickTimer) clearInterval(fastingTickTimer);
+  fastingTickTimer = setInterval(() => {
+    tickFastingClock(state);
+    maybeSendFastingNotification();
+  }, FASTING_TICK_MS);
+}
+
 function promptInstall() {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
@@ -485,6 +738,13 @@ async function init() {
     addBodyweight,
     updateBodyweight,
     deleteBodyweight,
+    startFastingBlock,
+    stopFastingBlock,
+    switchFastingBlock,
+    updateFastingDraft,
+    updateFastingSetting,
+    enableFastingNotifications,
+    sendTestFastingNotification,
     replaceProgram,
     exportActiveProgram,
     exportBackup,
@@ -504,9 +764,25 @@ async function init() {
     }
   });
 
+  navigator.serviceWorker?.addEventListener("message", (event) => {
+    if (event.data?.type === "OPEN_VIEW") {
+      selectView(event.data.view);
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      state.notifyPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+      maybeSendFastingNotification();
+      tickFastingClock(state);
+    }
+  });
+
   await seedDefaultsIfNeeded(defaultSeedData());
   await finalizeActiveSessions();
   await loadData();
+  await syncFastingNotifySnapshot();
+  startFastingClocks();
 
   renderState();
 }

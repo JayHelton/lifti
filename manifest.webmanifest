@@ -1,7 +1,7 @@
 {
   "name": "Lifti - Workout Runner",
   "short_name": "Lifti",
-  "description": "A simple offline workout runner with bodyweight tracking — check off exercises from your imported program.",
+  "description": "A simple offline workout runner with bodyweight tracking and a fasting timer.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
