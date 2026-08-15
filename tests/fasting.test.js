@@ -5,7 +5,7 @@ import {
   MIN_NOTIFY_LEAD_MINUTES,
   activeBlock,
   applyStartedAt,
-  canonicalizeOpenBlocks,
+  recoverActiveFast,
   blockDurationSeconds,
   blockEndsAt,
   clampStartedAt,
@@ -183,24 +183,49 @@ test("started-at helpers parse local values and reject the future", () => {
   assert.equal(preview.body, "8h 00m");
 });
 
-test("active block is the oldest open block and extras are closed", () => {
-  const older = createBlock({
-    id: "fast-old",
+test("refresh recovery keeps a backdated active fast", () => {
+  const now = "2026-08-15T11:27:00.000Z";
+  const startedAt = parseDatetimeLocalValue("2026-08-14T20:00");
+  const saved = applyStartedAt(createBlock({
+    id: "fast-1",
     kind: "fasting",
-    hours: 12,
-    startedAt: "2026-08-15T08:00:00.000Z"
+    hours: 16,
+    startedAt
+  }), startedAt, now);
+
+  const fromStore = recoverActiveFast({
+    blocks: [saved],
+    backup: null,
+    draft: "",
+    preferences: { fastingHours: 16, eatingHours: 8 },
+    now
   });
-  const newer = createBlock({
-    id: "fast-new",
-    kind: "fasting",
-    hours: 12,
-    startedAt: "2026-08-15T12:00:00.000Z"
+  assert.equal(fromStore.created, false);
+  assert.equal(fromStore.active?.id, "fast-1");
+  assert.equal(fromStore.active.startedAt, saved.startedAt);
+  assert.equal(remainingMs(fromStore.active, now, { fastingHours: 16 }), remainingMs(saved, now, { fastingHours: 16 }));
+
+  const fromBackup = recoverActiveFast({
+    blocks: [],
+    backup: saved,
+    draft: "",
+    preferences: { fastingHours: 16, eatingHours: 8 },
+    now
   });
-  assert.equal(activeBlock([newer, older])?.id, "fast-old");
-  const reconciled = canonicalizeOpenBlocks([newer, older], "2026-08-15T12:00:00.000Z");
-  assert.equal(reconciled.changed, true);
-  assert.equal(activeBlock(reconciled.blocks)?.id, "fast-old");
-  assert.equal(reconciled.blocks.find((item) => item.id === "fast-new")?.endedAt, "2026-08-15T12:00:00.000Z");
+  assert.equal(fromBackup.created, true);
+  assert.equal(fromBackup.active?.startedAt, saved.startedAt);
+
+  const fromDraft = recoverActiveFast({
+    blocks: [],
+    backup: null,
+    draft: "2026-08-14T20:00",
+    preferences: { fastingHours: 16, eatingHours: 8 },
+    now,
+    id: "fast-draft"
+  });
+  assert.equal(fromDraft.created, true);
+  assert.equal(fromDraft.active?.startedAt, startedAt);
+  assert.equal(fromDraft.active?.kind, "fasting");
 });
 
 test("create and close blocks keep planned hours", () => {

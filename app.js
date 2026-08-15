@@ -31,7 +31,6 @@ import {
   applyStartedAt,
   buildNotificationPayload,
   buildNotifySnapshot,
-  canonicalizeOpenBlocks,
   closeBlock,
   createBlock,
   DEFAULT_FASTING_PREFERENCES,
@@ -40,7 +39,6 @@ import {
   isBlockComplete,
   latestRegisteredWeight,
   nextKind,
-  normalizeFastingBlock,
   normalizeHours,
   normalizeIntervalMinutes,
   normalizeLeadMinutes,
@@ -48,9 +46,9 @@ import {
   notifyEventLabel,
   parseDatetimeLocalValue,
   pendingNotifyEvents,
+  recoverActiveFast,
   resolveCycle,
-  statusLabel,
-  toDatetimeLocalValue
+  statusLabel
 } from "./fasting.js";
 
 export const FEATURES = {
@@ -184,26 +182,26 @@ async function loadData() {
   state.sessions = sortByDateDesc(await getAll("sessions"), "startedAt");
   state.bodyweight = sortByDateDesc(await getAll("bodyweight"), "date");
   state.runs = sortByDateDesc(await getAll("runs"), "startTime");
-  const rawBlocks = await getAll("fastingBlocks");
-  const loadedBlocks = rawBlocks.map((block) => normalizeFastingBlock(block));
-  const reconciled = canonicalizeOpenBlocks(loadedBlocks);
-  const blocksDirty = reconciled.changed || rawBlocks.some((raw) => {
-    const next = reconciled.blocks.find((block) => block.id === raw.id);
-    return Boolean(next && (
-      next.startedAt !== raw.startedAt
-      || next.endedAt !== (raw.endedAt || null)
-      || next.hours !== raw.hours
-    ));
-  });
-  if (blocksDirty) {
-    for (const block of reconciled.blocks) {
-      await put("fastingBlocks", block);
-    }
-  }
-  state.fastingBlocks = sortByDateDesc(reconciled.blocks, "startedAt");
   state.fasting = normalizePreferences(
     await getSetting("fasting", structuredClone(DEFAULT_FASTING_PREFERENCES))
   );
+  const rawBlocks = await getAll("fastingBlocks");
+  const recovered = recoverActiveFast({
+    blocks: rawBlocks,
+    backup: await getSetting("fastingActiveBlock", null),
+    draft: await getSetting("fastingStartedAtDraft", "") || state.fastingStartedAtDraft,
+    preferences: state.fasting,
+    now: Date.now(),
+    id: uid("fast")
+  });
+  if (recovered.created) {
+    await persistFastingBlocks(recovered.blocks);
+    await setSetting("fastingStartedAtDraft", "");
+    state.fastingStartedAtDraft = "";
+  } else {
+    state.fastingBlocks = sortByDateDesc(recovered.blocks, "startedAt");
+    await setSetting("fastingActiveBlock", recovered.active);
+  }
   state.notifyPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
   state.settings = await getSetting("preferences", structuredClone(DEFAULT_SETTINGS));
 
@@ -214,6 +212,22 @@ async function loadData() {
 
   state.loading = false;
   fastingDataReady = true;
+}
+
+async function persistFastingBlocks(blocks) {
+  const next = Array.isArray(blocks) ? blocks : [];
+  if (next.length) await bulkPut("fastingBlocks", next);
+  state.fastingBlocks = sortByDateDesc(next, "startedAt");
+  await setSetting("fastingActiveBlock", activeBlock(state.fastingBlocks));
+}
+
+async function persistActiveFast(block) {
+  if (!block?.id) return;
+  await put("fastingBlocks", clone(block));
+  const index = state.fastingBlocks.findIndex((item) => item.id === block.id);
+  if (index >= 0) state.fastingBlocks[index] = clone(block);
+  else state.fastingBlocks = [clone(block), ...state.fastingBlocks];
+  await setSetting("fastingActiveBlock", activeBlock(state.fastingBlocks));
 }
 
 async function persistCompletion(record) {
@@ -578,7 +592,7 @@ async function startFastingBlock(kind, startedAtOverride) {
   const hours = hoursForKind(state.fasting, kind);
   const current = activeBlock(state.fastingBlocks);
   if (current) {
-    await put("fastingBlocks", closeBlock(current, now));
+    await persistActiveFast(closeBlock(current, now));
   }
 
   const block = applyStartedAt(createBlock({
@@ -588,8 +602,9 @@ async function startFastingBlock(kind, startedAtOverride) {
     startedAt,
     preferences: state.fasting
   }), startedAt, now);
-  await put("fastingBlocks", block);
+  await persistActiveFast(block);
   state.fastingStartedAtDraft = "";
+  await setSetting("fastingStartedAtDraft", "");
   await persistFastingPreferences({
     lastWarnedBlockId: "",
     lastStartedBlockId: "",
@@ -602,15 +617,10 @@ async function startFastingBlock(kind, startedAtOverride) {
 }
 
 async function updateFastingStartedAt(value) {
-  const field = document.querySelector("[data-bind=\"fasting-started-at\"]");
   const current = activeBlock(state.fastingBlocks);
-  if (field && document.activeElement !== field) {
-    if (current) field.value = toDatetimeLocalValue(current.startedAt);
-    return;
-  }
-
   if (!current) {
     state.fastingStartedAtDraft = String(value || "");
+    await setSetting("fastingStartedAtDraft", state.fastingStartedAtDraft);
     tickFastingClock(state);
     return;
   }
@@ -624,7 +634,7 @@ async function updateFastingStartedAt(value) {
   state.fastingStartedAtDraft = "";
   tickFastingClock(state);
 
-  await put("fastingBlocks", clone(current));
+  await persistActiveFast(current);
   await persistFastingPreferences({
     lastWarnedBlockId: "",
     lastStartedBlockId: "",
@@ -639,7 +649,10 @@ async function updateFastingStartedAt(value) {
 async function stopFastingBlock() {
   const current = activeBlock(state.fastingBlocks);
   if (!current) return;
-  await put("fastingBlocks", closeBlock(current, new Date().toISOString()));
+  await persistActiveFast(closeBlock(current, new Date().toISOString()));
+  state.fastingStartedAtDraft = "";
+  await setSetting("fastingStartedAtDraft", "");
+  await setSetting("fastingActiveBlock", null);
   await persistFastingPreferences({
     lastWarnedBlockId: "",
     lastStartedBlockId: current.id
@@ -660,7 +673,7 @@ async function setFastingCycle(fastingHours, eatingHours) {
   const current = activeBlock(state.fastingBlocks);
   if (current) {
     current.hours = current.kind === "eating" ? nextEating : nextFasting;
-    await put("fastingBlocks", clone(current));
+    await persistActiveFast(current);
   }
   await persistFastingPreferences({
     fastingHours: nextFasting,
@@ -782,10 +795,7 @@ async function maybeAdvanceFastingCycle() {
   fastingCycleLock = true;
   try {
     const result = resolveCycle(state.fastingBlocks, state.fasting, Date.now(), () => uid("fast"));
-    for (const block of result.blocks) {
-      await put("fastingBlocks", block);
-    }
-    state.fastingBlocks = sortByDateDesc(result.blocks, "startedAt");
+    await persistFastingBlocks(result.blocks);
     const started = [...result.events].reverse().find((event) => event.type === "started");
     if (started) {
       setToast(`${statusLabel(started.block.kind)} ${started.block.hours}h started`);

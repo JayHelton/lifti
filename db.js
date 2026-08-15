@@ -82,8 +82,8 @@ export async function get(storeName, key) {
 export async function put(storeName, value) {
   const db = await openDB();
   const tx = db.transaction(storeName, "readwrite");
-  tx.objectStore(storeName).put(value);
-  await txDone(tx);
+  const request = tx.objectStore(storeName).put(value);
+  await Promise.all([promisifyRequest(request), txDone(tx)]);
   return value;
 }
 

@@ -286,28 +286,50 @@ export function normalizeFastingBlock(block, now = Date.now()) {
 
 export function activeBlock(blocks = []) {
   if (!Array.isArray(blocks)) return null;
-  const open = blocks.filter((block) => block && !block.endedAt);
-  if (!open.length) return null;
-  return open.reduce((earliest, block) => {
-    if (!earliest) return block;
-    return String(block.startedAt || "") < String(earliest.startedAt || "") ? block : earliest;
-  }, null);
+  return blocks.find((block) => block && !block.endedAt) || null;
 }
 
-export function canonicalizeOpenBlocks(blocks = [], now = Date.now()) {
-  const list = Array.isArray(blocks) ? blocks.map((block) => ({ ...block })) : [];
-  const open = list.filter((block) => block && !block.endedAt);
-  if (open.length <= 1) return { blocks: list, changed: false };
-  const keep = activeBlock(open);
-  let changed = false;
-  for (const extra of open) {
-    if (!keep || extra.id === keep.id) continue;
-    const index = list.findIndex((block) => block.id === extra.id);
-    if (index < 0) continue;
-    list[index] = closeBlock(extra, extra.startedAt || new Date(now).toISOString());
-    changed = true;
+export function recoverActiveFast({
+  blocks = [],
+  backup = null,
+  draft = "",
+  preferences,
+  now = Date.now(),
+  id
+} = {}) {
+  const normalized = (Array.isArray(blocks) ? blocks : [])
+    .map((block) => normalizeFastingBlock(block, now))
+    .filter(Boolean);
+  const current = activeBlock(normalized);
+  if (current) return { blocks: normalized, active: current, created: false };
+
+  if (backup && !backup.endedAt) {
+    const restored = normalizeFastingBlock(backup, now);
+    if (restored && !restored.endedAt) {
+      const exists = normalized.some((block) => block.id === restored.id);
+      return {
+        blocks: exists ? normalized.map((block) => (block.id === restored.id ? restored : block)) : [...normalized, restored],
+        active: restored,
+        created: !exists
+      };
+    }
   }
-  return { blocks: list, changed };
+
+  if (draft) {
+    const startedAt = parseDatetimeLocalValue(draft, "");
+    if (startedAt) {
+      const created = applyStartedAt(createBlock({
+        id,
+        kind: "fasting",
+        hours: hoursForKind(preferences, "fasting"),
+        startedAt,
+        preferences
+      }), startedAt, now);
+      return { blocks: [...normalized, created], active: created, created: true };
+    }
+  }
+
+  return { blocks: normalized, active: null, created: false };
 }
 
 export function resolveCycle(blocks = [], preferences, now = Date.now(), idFactory) {
