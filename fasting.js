@@ -479,9 +479,12 @@ export function buildNotificationPayload({
   };
 }
 
+export const MAX_SCHEDULED_FASTING_EVENTS = 30;
+
 export function fastingNotificationOptions(payload = {}, extras = {}) {
   const kindTag = extras.test ? "lifti-fasting-test" : (payload.tag || "lifti-fasting-status");
-  const firedAt = Number(extras.timestamp) || Date.now();
+  const triggerAt = Number(extras.triggerAt);
+  const firedAt = Number.isFinite(triggerAt) ? triggerAt : (Number(extras.timestamp) || Date.now());
   return {
     body: payload.body || "",
     tag: `${kindTag}-${firedAt}`,
@@ -493,9 +496,80 @@ export function fastingNotificationOptions(payload = {}, extras = {}) {
     badge: "icons/icon-192.png",
     image: "icons/icon-512.png",
     timestamp: firedAt,
-    data: { view: "fasting", kindTag },
+    data: { view: "fasting", kindTag, scheduled: Number.isFinite(triggerAt) },
     actions: [{ action: "open", title: "Open Lifti" }]
   };
+}
+
+export function snapshotEndMs(snapshot) {
+  const started = new Date(snapshot?.startedAt).getTime();
+  const hours = Number(snapshot?.hours);
+  if (Number.isFinite(started) && hours > 0) return started + hours * 60 * 60 * 1000;
+  return new Date(snapshot?.endsAt || 0).getTime();
+}
+
+export function buildSnapshotNotifyContext(snapshot, atMs, event = "Reminder") {
+  const ends = snapshotEndMs(snapshot);
+  const isNext = Number.isFinite(ends) && atMs >= ends;
+  const kind = isNext ? snapshot.nextKind : snapshot.kind;
+  const hours = isNext ? snapshot.nextHours : snapshot.hours;
+  const currentIsEating = snapshot.kind === "eating";
+  return buildNotifyContext({
+    kind,
+    hours,
+    startedAt: isNext && Number.isFinite(ends) ? new Date(ends).toISOString() : snapshot.startedAt,
+    now: atMs,
+    weightLabel: snapshot.weightLabel,
+    event,
+    preferences: {
+      notifyLeadMinutes: snapshot.leadMinutes,
+      fastingHours: currentIsEating ? snapshot.nextHours : snapshot.hours,
+      eatingHours: currentIsEating ? snapshot.hours : snapshot.nextHours
+    }
+  });
+}
+
+export function listUpcomingFastingEvents(snapshot, nowMs = Date.now(), limit = MAX_SCHEDULED_FASTING_EVENTS) {
+  if (!snapshot?.enabled || !snapshot.startedAt) return [];
+  const startedMs = new Date(snapshot.startedAt).getTime();
+  const endsMs = snapshotEndMs(snapshot);
+  const intervalMs = Math.max(5, Math.round((Number(snapshot.intervalMinutes) || 10) / 5) * 5) * 60 * 1000;
+  const leadMs = Math.max(5, Number(snapshot.leadMinutes) || 10) * 60 * 1000;
+  nowMs = new Date(nowMs).getTime();
+  if (!Number.isFinite(startedMs) || !Number.isFinite(endsMs) || !Number.isFinite(nowMs)) return [];
+
+  const reminders = [];
+  const lastReminderMs = new Date(snapshot.lastRemindedAt || snapshot.startedAt).getTime();
+  let reminderAt = (Number.isFinite(lastReminderMs) ? lastReminderMs : startedMs) + intervalMs;
+  while (reminderAt <= nowMs && reminderAt < endsMs) reminderAt += intervalMs;
+  while (reminderAt < endsMs) {
+    reminders.push({ kind: "Reminder", at: reminderAt, phase: "current" });
+    reminderAt += intervalMs;
+  }
+
+  const nextHours = Number(snapshot.nextHours) || 0;
+  if (nextHours > 0) {
+    const nextEnd = endsMs + nextHours * 60 * 60 * 1000;
+    let nextReminder = endsMs + intervalMs;
+    while (nextReminder < nextEnd) {
+      reminders.push({ kind: "Reminder", at: nextReminder, phase: "next" });
+      nextReminder += intervalMs;
+    }
+  }
+
+  const anchors = [];
+  const warnAt = endsMs - leadMs;
+  if (warnAt > nowMs && snapshot.lastWarnedBlockId !== snapshot.blockId) {
+    anchors.push({ kind: "Almost done", at: warnAt, phase: "current" });
+  }
+  if (endsMs > nowMs) {
+    anchors.push({ kind: "Starting", at: endsMs, phase: "next" });
+  }
+
+  const reminderSlots = Math.max(0, limit - anchors.length);
+  return [...reminders.filter((event) => event.at > nowMs).slice(0, reminderSlots), ...anchors]
+    .sort((a, b) => a.at - b.at)
+    .slice(0, limit);
 }
 
 export function buildNotifySnapshot({ preferences, block, weightLabel } = {}) {

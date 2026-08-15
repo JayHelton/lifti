@@ -32,6 +32,9 @@ import {
   buildNotificationPayload,
   buildNotifySnapshot,
   fastingNotificationOptions,
+  interpolateMessage,
+  listUpcomingFastingEvents,
+  buildSnapshotNotifyContext,
   closeBlock,
   createBlock,
   DEFAULT_FASTING_PREFERENCES,
@@ -559,8 +562,48 @@ async function registerFastingPeriodicSync() {
       minInterval: Math.max(5, Math.min(state.fasting.notifyIntervalMinutes, state.fasting.notifyLeadMinutes)) * 60 * 1000
     });
   } catch {
-    // Periodic background sync is optional; the in-app timer still runs.
+    // Periodic background sync is a backup; TimestampTrigger pings do the real work.
   }
+}
+
+async function getTriggeredNotifications(registration) {
+  if (!registration?.getNotifications) return [];
+  try {
+    return await registration.getNotifications({ includeTriggered: true });
+  } catch {
+    return await registration.getNotifications();
+  }
+}
+
+async function scheduleFastingTriggersFromPage(snapshot) {
+  const registration = navigator.serviceWorker
+    ? await navigator.serviceWorker.ready.catch(() => null)
+    : null;
+  if (!registration?.showNotification || typeof TimestampTrigger === "undefined") return false;
+  if (!snapshot?.enabled) {
+    const existing = await getTriggeredNotifications(registration);
+    existing
+      .filter((notification) => notification.data?.scheduled || String(notification.tag || "").startsWith("lifti-fasting-scheduled"))
+      .forEach((notification) => notification.close());
+    return false;
+  }
+
+  const existing = await getTriggeredNotifications(registration);
+  existing
+    .filter((notification) => notification.data?.scheduled || String(notification.tag || "").startsWith("lifti-fasting-scheduled"))
+    .forEach((notification) => notification.close());
+
+  const upcoming = listUpcomingFastingEvents(snapshot);
+  for (const event of upcoming) {
+    const slug = event.kind === "Reminder" ? "reminder" : event.kind === "Almost done" ? "ending" : "start";
+    const options = fastingNotificationOptions({
+      body: interpolateMessage(snapshot.messageTemplate, buildSnapshotNotifyContext(snapshot, event.at, event.kind)),
+      tag: `lifti-fasting-scheduled-${slug}`
+    }, { triggerAt: event.at });
+    options.showTrigger = new TimestampTrigger(event.at);
+    await registration.showNotification("Lifti", options).catch(() => {});
+  }
+  return upcoming.length > 0;
 }
 
 async function syncFastingNotifySnapshot() {
@@ -570,6 +613,7 @@ async function syncFastingNotifySnapshot() {
     weightLabel: currentWeightLabel()
   });
   await setSetting("fastingNotifySnapshot", snapshot);
+  await scheduleFastingTriggersFromPage(snapshot);
   const registration = navigator.serviceWorker
     ? await navigator.serviceWorker.ready.catch(() => null)
     : null;
@@ -923,17 +967,25 @@ async function init() {
     }
   });
 
+  const armBackgroundPings = () => {
+    syncFastingNotifySnapshot().catch(() => {});
+  };
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      state.notifyPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
-      maybeAdvanceFastingCycle()
-        .then(() => {
-          tickFastingClock(state);
-          return maybeSendFastingNotification();
-        })
-        .catch(() => {});
+    if (document.visibilityState === "hidden") {
+      armBackgroundPings();
+      return;
     }
+    state.notifyPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
+    maybeAdvanceFastingCycle()
+      .then(() => {
+        tickFastingClock(state);
+        return maybeSendFastingNotification();
+      })
+      .then(() => syncFastingNotifySnapshot())
+      .catch(() => {});
   });
+  window.addEventListener("pagehide", armBackgroundPings);
+  window.addEventListener("freeze", armBackgroundPings);
 
   await seedDefaultsIfNeeded(defaultSeedData());
   await finalizeActiveSessions();

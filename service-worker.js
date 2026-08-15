@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v23";
+const CACHE_VERSION = "v24";
 const CACHE_NAME = `lifti-${CACHE_VERSION}`;
 const FASTING_NOTIFY_TAG = "lifti-fasting-status";
 const FASTING_SCHEDULED_TAG = "lifti-fasting-scheduled";
@@ -47,6 +47,7 @@ self.addEventListener("activate", (event) => {
         keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
       );
       await self.clients.claim();
+      await maybeNotifyFromStore().catch(() => {});
     })()
   );
 });
@@ -73,7 +74,13 @@ self.addEventListener("periodicsync", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const view = event.notification.data?.view || "fasting";
-  event.waitUntil(openApp(view));
+  event.waitUntil(Promise.all([openApp(view), maybeNotifyFromStore().catch(() => {})]));
+});
+
+self.addEventListener("notificationclose", (event) => {
+  if (event.notification?.data?.scheduled || String(event.notification?.tag || "").includes("fasting")) {
+    event.waitUntil(maybeNotifyFromStore().catch(() => {}));
+  }
 });
 
 function openLiftiDB() {
@@ -148,18 +155,20 @@ function notifyContext(snapshot, atMs, event) {
   const ends = snapshotEndsMs(snapshot);
   const elapsed = Number.isFinite(started) ? Math.max(0, atMs - started) : 0;
   const remaining = Number.isFinite(ends) ? Math.max(0, ends - atMs) : 0;
-  const isNextStart = event === "Starting" && Number.isFinite(ends) && atMs >= ends;
-  const kind = isNextStart ? snapshot.nextKind : snapshot.kind;
-  const hours = isNextStart ? snapshot.nextHours : snapshot.hours;
-  const next = isNextStart ? snapshot.kind : snapshot.nextKind;
+  const isNextBlock = Number.isFinite(ends) && atMs >= ends;
+  const kind = isNextBlock ? snapshot.nextKind : snapshot.kind;
+  const hours = isNextBlock ? snapshot.nextHours : snapshot.hours;
+  const next = isNextBlock ? snapshot.kind : snapshot.nextKind;
   return {
     event,
     kind: kind === "eating" ? "eating" : "fasting",
     status: statusFromKind(kind),
     next: statusFromKind(next),
     hours: hours ? `${hours}h` : "—",
-    elapsed: formatElapsed(isNextStart ? 0 : elapsed),
-    remaining: formatElapsed(isNextStart ? (Number(hours) || 0) * 60 * 60 * 1000 : remaining),
+    elapsed: formatElapsed(isNextBlock ? Math.max(0, atMs - ends) : elapsed),
+    remaining: formatElapsed(isNextBlock
+      ? Math.max(0, (Number(hours) || 0) * 60 * 60 * 1000 - Math.max(0, atMs - ends))
+      : remaining),
     weight: snapshot.weightLabel || "—"
   };
 }
@@ -279,49 +288,77 @@ async function notifyFromSnapshot(snapshot, nowMs = Date.now()) {
 
 async function maybeNotifyFromStore() {
   const snapshot = await getSetting("fastingNotifySnapshot");
-  await notifyFromSnapshot(snapshot);
+  const shown = await notifyFromSnapshot(snapshot);
+  if (!shown && snapshot) await scheduleTriggeredNotifications(snapshot);
 }
 
 function isScheduledFastingTag(tag) {
   return tag === FASTING_SCHEDULED_TAG || String(tag || "").startsWith(`${FASTING_SCHEDULED_TAG}-`);
 }
 
+async function getTriggeredNotifications() {
+  try {
+    return await self.registration.getNotifications({ includeTriggered: true });
+  } catch {
+    return self.registration.getNotifications();
+  }
+}
+
 async function clearScheduledFastingNotifications() {
-  const notifications = await self.registration.getNotifications();
+  const notifications = await getTriggeredNotifications();
   notifications
-    .filter((notification) => isScheduledFastingTag(notification.tag))
+    .filter((notification) => notification.data?.scheduled || isScheduledFastingTag(notification.tag))
     .forEach((notification) => notification.close());
+}
+
+function listUpcomingFastingEvents(snapshot, nowMs = Date.now(), limit = 30) {
+  if (!snapshot?.enabled || !snapshot.startedAt) return [];
+  const startedMs = new Date(snapshot.startedAt).getTime();
+  const endsMs = snapshotEndsMs(snapshot);
+  const intervalMs = Math.max(5, Math.round((Number(snapshot.intervalMinutes) || 10) / 5) * 5) * 60 * 1000;
+  const leadMs = Math.max(5, Number(snapshot.leadMinutes) || 10) * 60 * 1000;
+  nowMs = new Date(nowMs).getTime();
+  if (!Number.isFinite(startedMs) || !Number.isFinite(endsMs) || !Number.isFinite(nowMs)) return [];
+
+  const reminders = [];
+  const lastReminderMs = new Date(snapshot.lastRemindedAt || snapshot.startedAt).getTime();
+  let reminderAt = (Number.isFinite(lastReminderMs) ? lastReminderMs : startedMs) + intervalMs;
+  while (reminderAt <= nowMs && reminderAt < endsMs) reminderAt += intervalMs;
+  while (reminderAt < endsMs) {
+    reminders.push({ kind: "Reminder", at: reminderAt });
+    reminderAt += intervalMs;
+  }
+
+  const nextHours = Number(snapshot.nextHours) || 0;
+  if (nextHours > 0) {
+    const nextEnd = endsMs + nextHours * 60 * 60 * 1000;
+    let nextReminder = endsMs + intervalMs;
+    while (nextReminder < nextEnd) {
+      reminders.push({ kind: "Reminder", at: nextReminder });
+      nextReminder += intervalMs;
+    }
+  }
+
+  const anchors = [];
+  const warnAt = endsMs - leadMs;
+  if (warnAt > nowMs && snapshot.lastWarnedBlockId !== snapshot.blockId) {
+    anchors.push({ kind: "Almost done", at: warnAt });
+  }
+  if (endsMs > nowMs) {
+    anchors.push({ kind: "Starting", at: endsMs });
+  }
+
+  const reminderSlots = Math.max(0, limit - anchors.length);
+  return [...reminders.filter((event) => event.at > nowMs).slice(0, reminderSlots), ...anchors]
+    .sort((a, b) => a.at - b.at)
+    .slice(0, limit);
 }
 
 async function scheduleTriggeredNotifications(snapshot) {
   await clearScheduledFastingNotifications();
   if (!snapshot?.enabled || typeof TimestampTrigger === "undefined") return;
 
-  const endsMs = snapshotEndsMs(snapshot);
-  const startedMs = new Date(snapshot.startedAt).getTime();
-  const leadMs = Math.max(5, Number(snapshot.leadMinutes) || 10) * 60 * 1000;
-  const intervalMs = Math.max(5, Math.round((Number(snapshot.intervalMinutes) || 10) / 5) * 5) * 60 * 1000;
-  if (!Number.isFinite(endsMs) || !Number.isFinite(startedMs)) return;
-
-  const now = Date.now();
-  const upcoming = [];
-  const lastReminderMs = new Date(snapshot.lastRemindedAt || snapshot.startedAt).getTime();
-  let reminderAt = (Number.isFinite(lastReminderMs) ? lastReminderMs : startedMs) + intervalMs;
-  while (reminderAt <= now && reminderAt < endsMs) reminderAt += intervalMs;
-  if (reminderAt > now && reminderAt < endsMs) {
-    upcoming.push({ kind: "Reminder", at: reminderAt });
-  }
-
-  const warnAt = endsMs - leadMs;
-  if (warnAt > now && snapshot.lastWarnedBlockId !== snapshot.blockId) {
-    upcoming.push({ kind: "Almost done", at: warnAt });
-  }
-  if (endsMs > now) {
-    upcoming.push({ kind: "Starting", at: endsMs });
-  }
-
-  upcoming.sort((a, b) => a.at - b.at);
-  for (const event of upcoming.slice(0, 3)) {
+  for (const event of listUpcomingFastingEvents(snapshot)) {
     const slug = event.kind === "Reminder" ? "reminder" : event.kind === "Almost done" ? "ending" : "start";
     await self.registration.showNotification("Lifti", fastingAlertOptions({
       body: interpolateMessage(snapshot.messageTemplate, notifyContext(snapshot, event.at, event.kind)),
@@ -335,8 +372,8 @@ async function syncFastingNotifications(snapshot) {
     await clearScheduledFastingNotifications();
     return;
   }
-  await notifyFromSnapshot(snapshot);
-  await scheduleTriggeredNotifications(snapshot);
+  const shown = await notifyFromSnapshot(snapshot);
+  if (!shown) await scheduleTriggeredNotifications(snapshot);
 }
 
 async function openApp(view) {

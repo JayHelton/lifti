@@ -11,6 +11,8 @@ import {
   clampStartedAt,
   buildNotificationPayload,
   fastingNotificationOptions,
+  listUpcomingFastingEvents,
+  MAX_SCHEDULED_FASTING_EVENTS,
   buildNotifyContext,
   buildNotifySnapshot,
   buildPreviewNotificationPayload,
@@ -408,6 +410,36 @@ test("notification payload uses the configured message and latest weight", () =>
   assert.deepEqual(options.vibrate, [240, 120, 240, 120, 360]);
   assert.equal(options.renotify, true);
   assert.equal(options.tag, "lifti-fasting-ending-1770000000000");
+});
+
+test("upcoming fasting events pre-schedule reminders plus end/start pings", () => {
+  const snapshot = {
+    enabled: true,
+    startedAt: "2026-08-15T10:00:00.000Z",
+    hours: 12,
+    nextHours: 8,
+    intervalMinutes: 60,
+    leadMinutes: 10,
+    lastRemindedAt: "",
+    lastWarnedBlockId: "",
+    kind: "fasting",
+    nextKind: "eating"
+  };
+  const events = listUpcomingFastingEvents(snapshot, "2026-08-15T10:00:00.000Z");
+  assert.equal(events[0].kind, "Reminder");
+  assert.equal(events[0].at, Date.parse("2026-08-15T11:00:00.000Z"));
+  assert.ok(events.some((event) => event.kind === "Almost done"));
+  assert.ok(events.some((event) => event.kind === "Starting"));
+  assert.ok(events.length <= MAX_SCHEDULED_FASTING_EVENTS);
+
+  const dense = listUpcomingFastingEvents({
+    ...snapshot,
+    intervalMinutes: 5
+  }, "2026-08-15T10:00:00.000Z");
+  assert.equal(dense.length, MAX_SCHEDULED_FASTING_EVENTS);
+  assert.ok(dense.some((event) => event.kind === "Almost done"));
+  assert.ok(dense.some((event) => event.kind === "Starting"));
+  assert.equal(dense.filter((event) => event.kind === "Reminder").length, MAX_SCHEDULED_FASTING_EVENTS - 2);
 });
 
 test("notify snapshot is disabled when no block is running", () => {

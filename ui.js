@@ -719,7 +719,7 @@ export function renderFastingScreen(state) {
             return `<button class="chip${active}" type="button" data-action="set-fasting-interval" data-minutes="${minutes}">${label}</button>`;
           }).join("")}
         </div>
-        <p class="field-note">Reminders fire every ${MIN_NOTIFY_INTERVAL_MINUTES}, 10, 15… minutes during a block. Pings pop up, stay on screen, and vibrate. If they only land in the shade, allow pop-up / heads-up for Lifti or Chrome.</p>
+        <p class="field-note">Reminders fire every ${MIN_NOTIFY_INTERVAL_MINUTES}, 10, 15… minutes during a block, even if Lifti is closed. Pings are stored on the device. Use Chrome or an installed Lifti; iPhone cannot schedule closed-app pings without a push server.</p>
         <label class="field">
           <span class="field-label">Warn before end (minutes)</span>
           <input class="input" type="number" name="notifyLeadMinutes" min="${MIN_NOTIFY_LEAD_MINUTES}" step="5" value="${escapeAttr(lead)}" data-bind="fasting-setting">
