@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v22";
+const CACHE_VERSION = "v23";
 const CACHE_NAME = `lifti-${CACHE_VERSION}`;
 const FASTING_NOTIFY_TAG = "lifti-fasting-status";
 const FASTING_SCHEDULED_TAG = "lifti-fasting-scheduled";
@@ -188,16 +188,49 @@ function dueFastingEvents(snapshot, nowMs) {
   return events;
 }
 
-async function showFastingNotification(payload) {
-  if (!payload) return;
-  await self.registration.showNotification(payload.title || "Lifti", {
+function fastingAlertOptions(payload = {}, extras = {}) {
+  const kindTag = extras.test ? "lifti-fasting-test" : (payload.tag || FASTING_NOTIFY_TAG);
+  const firedAt = Number(extras.timestamp) || Date.now();
+  const options = {
     body: payload.body || "",
-    tag: payload.tag || FASTING_NOTIFY_TAG,
+    tag: `${kindTag}-${firedAt}`,
     renotify: true,
+    silent: false,
+    requireInteraction: true,
+    vibrate: [240, 120, 240, 120, 360],
     icon: "icons/icon-192.png",
     badge: "icons/icon-192.png",
-    data: { view: "fasting" }
-  });
+    image: "icons/icon-512.png",
+    timestamp: firedAt,
+    data: { view: "fasting", kindTag },
+    actions: [{ action: "open", title: "Open Lifti" }]
+  };
+  if (Number.isFinite(Number(extras.triggerAt)) && typeof TimestampTrigger !== "undefined") {
+    options.showTrigger = new TimestampTrigger(Number(extras.triggerAt));
+    options.tag = `${kindTag}-${extras.triggerAt}`;
+    options.timestamp = Number(extras.triggerAt);
+  }
+  return options;
+}
+
+async function dismissPriorFastingAlerts(kindTag) {
+  if (!kindTag) return;
+  const existing = await self.registration.getNotifications();
+  existing
+    .filter((notification) => {
+      if (notification.showTrigger) return false;
+      const tag = String(notification.tag || "");
+      const dataTag = notification.data?.kindTag;
+      return dataTag === kindTag || tag === kindTag || tag.startsWith(`${kindTag}-`);
+    })
+    .forEach((notification) => notification.close());
+}
+
+async function showFastingNotification(payload) {
+  if (!payload) return;
+  const kindTag = payload.tag || FASTING_NOTIFY_TAG;
+  await dismissPriorFastingAlerts(kindTag);
+  await self.registration.showNotification(payload.title || "Lifti", fastingAlertOptions(payload));
 }
 
 async function notifyFromSnapshot(snapshot, nowMs = Date.now()) {
@@ -290,14 +323,10 @@ async function scheduleTriggeredNotifications(snapshot) {
   upcoming.sort((a, b) => a.at - b.at);
   for (const event of upcoming.slice(0, 3)) {
     const slug = event.kind === "Reminder" ? "reminder" : event.kind === "Almost done" ? "ending" : "start";
-    await self.registration.showNotification("Lifti", {
+    await self.registration.showNotification("Lifti", fastingAlertOptions({
       body: interpolateMessage(snapshot.messageTemplate, notifyContext(snapshot, event.at, event.kind)),
-      tag: `${FASTING_SCHEDULED_TAG}-${slug}-${event.at}`,
-      icon: "icons/icon-192.png",
-      badge: "icons/icon-192.png",
-      data: { view: "fasting" },
-      showTrigger: new TimestampTrigger(event.at)
-    }).catch(() => {});
+      tag: `${FASTING_SCHEDULED_TAG}-${slug}`
+    }, { triggerAt: event.at })).catch(() => {});
   }
 }
 

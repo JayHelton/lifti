@@ -479,6 +479,25 @@ export function buildNotificationPayload({
   };
 }
 
+export function fastingNotificationOptions(payload = {}, extras = {}) {
+  const kindTag = extras.test ? "lifti-fasting-test" : (payload.tag || "lifti-fasting-status");
+  const firedAt = Number(extras.timestamp) || Date.now();
+  return {
+    body: payload.body || "",
+    tag: `${kindTag}-${firedAt}`,
+    renotify: true,
+    silent: false,
+    requireInteraction: true,
+    vibrate: [240, 120, 240, 120, 360],
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    image: "icons/icon-512.png",
+    timestamp: firedAt,
+    data: { view: "fasting", kindTag },
+    actions: [{ action: "open", title: "Open Lifti" }]
+  };
+}
+
 export function buildNotifySnapshot({ preferences, block, weightLabel } = {}) {
   const prefs = normalizePreferences(preferences);
   const current = block && !block.endedAt ? block : null;

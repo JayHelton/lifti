@@ -31,6 +31,7 @@ import {
   applyStartedAt,
   buildNotificationPayload,
   buildNotifySnapshot,
+  fastingNotificationOptions,
   closeBlock,
   createBlock,
   DEFAULT_FASTING_PREFERENCES,
@@ -747,27 +748,33 @@ async function enableFastingNotifications() {
   renderState();
 }
 
+async function dismissPriorFastingAlerts(registration, kindTag) {
+  if (!registration?.getNotifications || !kindTag) return;
+  const existing = await registration.getNotifications();
+  existing
+    .filter((notification) => {
+      if (notification.showTrigger) return false;
+      const tag = String(notification.tag || "");
+      const dataTag = notification.data?.kindTag;
+      return dataTag === kindTag || tag === kindTag || tag.startsWith(`${kindTag}-`);
+    })
+    .forEach((notification) => notification.close());
+}
+
 async function showFastingNotification(payload, { test = false } = {}) {
   if (typeof Notification === "undefined") return false;
   if (Notification.permission !== "granted") return false;
 
-  const options = {
-    body: payload.body,
-    tag: test ? "lifti-fasting-test" : payload.tag,
-    renotify: true,
-    icon: "icons/icon-192.png",
-    badge: "icons/icon-192.png",
-    data: { view: "fasting" }
-  };
-
+  const options = fastingNotificationOptions(payload, { test });
   const registration = navigator.serviceWorker
     ? await navigator.serviceWorker.ready.catch(() => null)
     : null;
   if (registration?.showNotification) {
-    await registration.showNotification(payload.title, options);
+    await dismissPriorFastingAlerts(registration, payload.tag || (test ? "lifti-fasting-test" : "lifti-fasting-status"));
+    await registration.showNotification(payload.title || "Lifti", options);
     return true;
   }
-  new Notification(payload.title, options);
+  new Notification(payload.title || "Lifti", options);
   return true;
 }
 

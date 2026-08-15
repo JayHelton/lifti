@@ -10,6 +10,7 @@ import {
   blockEndsAt,
   clampStartedAt,
   buildNotificationPayload,
+  fastingNotificationOptions,
   buildNotifyContext,
   buildNotifySnapshot,
   buildPreviewNotificationPayload,
@@ -401,6 +402,12 @@ test("notification payload uses the configured message and latest weight", () =>
   assert.equal(payload.title, "Lifti");
   assert.equal(payload.body, "Almost done: Fasting · next Eating · 192.4 lb");
   assert.equal(payload.tag, "lifti-fasting-ending");
+  const options = fastingNotificationOptions(payload, { timestamp: 1770000000000 });
+  assert.equal(options.requireInteraction, true);
+  assert.equal(options.silent, false);
+  assert.deepEqual(options.vibrate, [240, 120, 240, 120, 360]);
+  assert.equal(options.renotify, true);
+  assert.equal(options.tag, "lifti-fasting-ending-1770000000000");
 });
 
 test("notify snapshot is disabled when no block is running", () => {
