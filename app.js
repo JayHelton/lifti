@@ -40,8 +40,10 @@ import {
   latestRegisteredWeight,
   nextKind,
   normalizeHours,
+  normalizeIntervalMinutes,
   normalizeLeadMinutes,
   normalizePreferences,
+  notifyEventLabel,
   parseDatetimeLocalValue,
   pendingNotifyEvents,
   resolveCycle,
@@ -516,7 +518,7 @@ async function registerFastingPeriodicSync() {
     const registration = await navigator.serviceWorker?.ready;
     if (!registration?.periodicSync || !state.fasting.notifyEnabled) return;
     await registration.periodicSync.register("fasting-status", {
-      minInterval: Math.max(10, state.fasting.notifyLeadMinutes) * 60 * 1000
+      minInterval: Math.max(5, Math.min(state.fasting.notifyIntervalMinutes, state.fasting.notifyLeadMinutes)) * 60 * 1000
     });
   } catch {
     // Periodic background sync is optional; the in-app timer still runs.
@@ -567,7 +569,8 @@ async function startFastingBlock(kind, startedAtOverride) {
   state.fastingStartedAtDraft = "";
   await persistFastingPreferences({
     lastWarnedBlockId: "",
-    lastStartedBlockId: ""
+    lastStartedBlockId: "",
+    lastRemindedAt: ""
   }, { renderAfter: false });
   await loadData();
   await maybeAdvanceFastingCycle();
@@ -590,7 +593,8 @@ async function updateFastingStartedAt(value) {
   await put("fastingBlocks", clone(current));
   await persistFastingPreferences({
     lastWarnedBlockId: "",
-    lastStartedBlockId: ""
+    lastStartedBlockId: "",
+    lastRemindedAt: ""
   }, { renderAfter: false });
   if (isBlockComplete(current, Date.now(), state.fasting)) {
     await maybeAdvanceFastingCycle();
@@ -640,6 +644,10 @@ async function updateFastingSetting(field, value) {
   }
   if (field === "notifyLeadMinutes") {
     await persistFastingPreferences({ notifyLeadMinutes: normalizeLeadMinutes(value) });
+    return;
+  }
+  if (field === "notifyIntervalMinutes") {
+    await persistFastingPreferences({ notifyIntervalMinutes: normalizeIntervalMinutes(value) });
     return;
   }
   if (field === "notifyMessage") {
@@ -755,7 +763,7 @@ async function maybeAdvanceFastingCycle() {
     if (started) {
       setToast(`${statusLabel(started.block.kind)} ${started.block.hours}h started`);
     }
-    await persistFastingPreferences({ lastWarnedBlockId: "" }, { renderAfter: false });
+    await persistFastingPreferences({ lastWarnedBlockId: "", lastRemindedAt: "" }, { renderAfter: false });
     renderState();
   } finally {
     fastingCycleLock = false;
@@ -779,12 +787,13 @@ async function maybeSendFastingNotification() {
         preferences: state.fasting,
         block: current,
         weightLabel: currentWeightLabel(),
-        event: event === "started" ? "Starting" : "Almost done"
+        event: notifyEventLabel(event)
       });
       const shown = await showFastingNotification(payload);
       if (!shown) continue;
       if (event === "started") updates.lastStartedBlockId = current.id;
       if (event === "ending") updates.lastWarnedBlockId = current.id;
+      if (event === "reminder") updates.lastRemindedAt = new Date().toISOString();
     }
     if (Object.keys(updates).length) {
       await persistFastingPreferences(updates, { renderAfter: false });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  MIN_NOTIFY_INTERVAL_MINUTES,
   MIN_NOTIFY_LEAD_MINUTES,
   activeBlock,
   applyStartedAt,
@@ -19,10 +20,12 @@ import {
   interpolateMessage,
   isAlmostDone,
   isBlockComplete,
+  isReminderDue,
   latestRegisteredWeight,
   nextKind,
   parseDatetimeLocalValue,
   normalizeHours,
+  normalizeIntervalMinutes,
   normalizeLeadMinutes,
   normalizePreferences,
   pendingNotifyEvents,
@@ -46,6 +49,14 @@ test("normalizeLeadMinutes floors at 10", () => {
   assert.equal(normalizeLeadMinutes("30"), 30);
 });
 
+test("normalizeIntervalMinutes snaps to 5-minute steps", () => {
+  assert.equal(normalizeIntervalMinutes(5), 5);
+  assert.equal(normalizeIntervalMinutes(7), 5);
+  assert.equal(normalizeIntervalMinutes(8), 10);
+  assert.equal(normalizeIntervalMinutes(3), MIN_NOTIFY_INTERVAL_MINUTES);
+  assert.equal(normalizeIntervalMinutes("15"), 15);
+});
+
 test("status labels and cycle kinds", () => {
   assert.equal(statusLabel("eating"), "Eating");
   assert.equal(statusLabel("fasting"), "Fasting");
@@ -60,11 +71,13 @@ test("preferences default to a 12h fast / 8h eat cycle", () => {
   assert.equal(hoursForKind(prefs, "fasting"), 12);
   assert.equal(hoursForKind(prefs, "eating"), 8);
   assert.equal(prefs.notifyLeadMinutes, 10);
+  assert.equal(prefs.notifyIntervalMinutes, 10);
 });
 
-test("legacy interval minutes become the almost-done lead", () => {
+test("legacy interval minutes become the almost-done lead when lead is missing", () => {
   const prefs = normalizePreferences({ notifyIntervalMinutes: 15 });
   assert.equal(prefs.notifyLeadMinutes, 15);
+  assert.equal(prefs.notifyIntervalMinutes, 15);
 });
 
 test("formatElapsed uses compact units", () => {
@@ -196,17 +209,54 @@ test("pending notify events fire at start and almost-done", () => {
 
   const mid = pendingNotifyEvents(
     block,
-    { notifyLeadMinutes: 10, lastStartedBlockId: "fast-1" },
+    {
+      notifyLeadMinutes: 10,
+      notifyIntervalMinutes: 10,
+      lastStartedBlockId: "fast-1",
+      lastRemindedAt: "2026-08-15T11:55:00.000Z"
+    },
     "2026-08-15T12:00:00.000Z"
   );
   assert.deepEqual(mid, []);
 
+  const reminder = pendingNotifyEvents(
+    block,
+    { notifyLeadMinutes: 10, notifyIntervalMinutes: 5, lastStartedBlockId: "fast-1" },
+    "2026-08-15T10:05:00.000Z"
+  );
+  assert.deepEqual(reminder, ["reminder"]);
+
   const ending = pendingNotifyEvents(
     block,
-    { notifyLeadMinutes: 10, lastStartedBlockId: "fast-1" },
+    {
+      notifyLeadMinutes: 10,
+      notifyIntervalMinutes: 10,
+      lastStartedBlockId: "fast-1",
+      lastRemindedAt: "2026-08-15T21:45:00.000Z"
+    },
     "2026-08-15T21:50:00.000Z"
   );
   assert.deepEqual(ending, ["ending"]);
+
+  const both = pendingNotifyEvents(
+    block,
+    {
+      notifyLeadMinutes: 10,
+      notifyIntervalMinutes: 5,
+      lastStartedBlockId: "fast-1",
+      lastRemindedAt: "2026-08-15T21:45:00.000Z"
+    },
+    "2026-08-15T21:50:00.000Z"
+  );
+  assert.deepEqual(both, ["reminder", "ending"]);
+});
+
+test("interval reminders are due on 5-minute steps from start or last ping", () => {
+  const start = "2026-08-15T10:00:00.000Z";
+  assert.equal(isReminderDue("", 5, "2026-08-15T10:04:00.000Z", start), false);
+  assert.equal(isReminderDue("", 5, "2026-08-15T10:05:00.000Z", start), true);
+  assert.equal(isReminderDue("2026-08-15T10:05:00.000Z", 5, "2026-08-15T10:09:00.000Z", start), false);
+  assert.equal(isReminderDue("2026-08-15T10:05:00.000Z", 5, "2026-08-15T10:10:00.000Z", start), true);
 });
 
 test("notification payload uses the configured message and latest weight", () => {
@@ -253,6 +303,9 @@ test("notify snapshot is disabled when no block is running", () => {
   assert.equal(running.hours, 8);
   assert.equal(running.nextHours, 12);
   assert.equal(running.endsAt, "2026-08-15T18:00:00.000Z");
+  assert.equal(running.intervalMinutes, 10);
+  assert.equal(running.leadMinutes, 10);
+  assert.equal(running.lastRemindedAt, "");
 });
 
 test("buildNotifyContext maps kind to the next period", () => {

@@ -6,6 +6,7 @@ import {
 import { formatTrend, sortBodyweightAscending, weightTrend } from "./bodyweight.js";
 import {
   CYCLE_PRESETS,
+  MIN_NOTIFY_INTERVAL_MINUTES,
   MIN_NOTIFY_LEAD_MINUTES,
   NOTIFY_TOKENS,
   activeBlock,
@@ -52,6 +53,7 @@ const ACTIVITY_TYPES = [
 
 const APP_VERSION = "3.1";
 const FASTING_LEAD_PRESETS = [10, 15, 30, 60];
+const FASTING_REMINDER_PRESETS = [5, 10, 15, 30, 60];
 
 export function initUI(nextActions) {
   actions = nextActions || {};
@@ -224,6 +226,9 @@ function handleClick(event) {
   }
   if (action === "set-fasting-lead") {
     actions.updateFastingSetting?.("notifyLeadMinutes", button.dataset.minutes);
+  }
+  if (action === "set-fasting-interval") {
+    actions.updateFastingSetting?.("notifyIntervalMinutes", button.dataset.minutes);
   }
 }
 
@@ -628,6 +633,7 @@ export function renderFastingScreen(state) {
   }).body;
   const permission = state.notifyPermission || "default";
   const lead = Number(prefs.notifyLeadMinutes) || MIN_NOTIFY_LEAD_MINUTES;
+  const interval = Number(prefs.notifyIntervalMinutes) || MIN_NOTIFY_INTERVAL_MINUTES;
   const next = current ? nextKind(current.kind) : "eating";
 
   return `<section class="screen fasting-screen">
@@ -694,7 +700,7 @@ export function renderFastingScreen(state) {
       <div class="panel">
         <label class="fasting-check">
           <input type="checkbox" name="notifyEnabled" data-bind="fasting-setting"${prefs.notifyEnabled ? " checked" : ""}>
-          <span>Notify when a period is almost done and the next starts</span>
+          <span>Send reminders and start/end pings</span>
         </label>
         <div class="settings-row">
           <span class="settings-label">Permission</span>
@@ -704,8 +710,20 @@ export function renderFastingScreen(state) {
           ? `<button class="btn btn-ghost" type="button" data-action="enable-fasting-notify">Allow notifications</button>`
           : ""}
         <label class="field">
+          <span class="field-label">Remind every (minutes)</span>
+          <input class="input" type="number" name="notifyIntervalMinutes" min="${MIN_NOTIFY_INTERVAL_MINUTES}" step="5" value="${escapeAttr(interval)}" data-bind="fasting-setting">
+        </label>
+        <div class="filter-chips" role="group" aria-label="Reminder interval">
+          ${FASTING_REMINDER_PRESETS.map((minutes) => {
+            const active = interval === minutes ? " active" : "";
+            const label = minutes >= 60 ? `${minutes / 60}h` : `${minutes}m`;
+            return `<button class="chip${active}" type="button" data-action="set-fasting-interval" data-minutes="${minutes}">${label}</button>`;
+          }).join("")}
+        </div>
+        <p class="field-note">Reminders fire every ${MIN_NOTIFY_INTERVAL_MINUTES}, 10, 15… minutes during a block.</p>
+        <label class="field">
           <span class="field-label">Warn before end (minutes)</span>
-          <input class="input" type="number" name="notifyLeadMinutes" min="${MIN_NOTIFY_LEAD_MINUTES}" step="1" value="${escapeAttr(lead)}" data-bind="fasting-setting">
+          <input class="input" type="number" name="notifyLeadMinutes" min="${MIN_NOTIFY_LEAD_MINUTES}" step="5" value="${escapeAttr(lead)}" data-bind="fasting-setting">
         </label>
         <div class="filter-chips" role="group" aria-label="Warning lead time">
           ${FASTING_LEAD_PRESETS.map((minutes) => {
@@ -714,7 +732,7 @@ export function renderFastingScreen(state) {
             return `<button class="chip${active}" type="button" data-action="set-fasting-lead" data-minutes="${minutes}">${label}</button>`;
           }).join("")}
         </div>
-        <p class="field-note">Minimum ${MIN_NOTIFY_LEAD_MINUTES} minutes before the switch. A second ping fires when the next block starts.</p>
+        <p class="field-note">Also pings at the start of a block and ${MIN_NOTIFY_LEAD_MINUTES}+ minutes before it ends.</p>
         <label class="field">
           <span class="field-label">Message template</span>
           <textarea class="input" name="notifyMessage" data-bind="fasting-setting" rows="3" placeholder="{event}: {status} · {remaining} left · next {next}. Weight {weight}.">${escapeHtml(prefs.notifyMessage || "")}</textarea>

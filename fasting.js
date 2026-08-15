@@ -3,6 +3,8 @@ export const MAX_BLOCK_HOURS = 48;
 export const DEFAULT_FASTING_HOURS = 12;
 export const DEFAULT_EATING_HOURS = 8;
 export const MIN_NOTIFY_LEAD_MINUTES = 10;
+export const MIN_NOTIFY_INTERVAL_MINUTES = 5;
+export const DEFAULT_NOTIFY_INTERVAL_MINUTES = 10;
 
 export const DEFAULT_NOTIFY_MESSAGE = "{event}: {status} · {remaining} left · next {next}. Weight {weight}.";
 
@@ -11,9 +13,11 @@ export const DEFAULT_FASTING_PREFERENCES = {
   eatingHours: DEFAULT_EATING_HOURS,
   notifyEnabled: false,
   notifyLeadMinutes: MIN_NOTIFY_LEAD_MINUTES,
+  notifyIntervalMinutes: DEFAULT_NOTIFY_INTERVAL_MINUTES,
   notifyMessage: DEFAULT_NOTIFY_MESSAGE,
   lastWarnedBlockId: "",
-  lastStartedBlockId: ""
+  lastStartedBlockId: "",
+  lastRemindedAt: ""
 };
 
 export const NOTIFY_TOKENS = ["event", "status", "elapsed", "remaining", "next", "hours", "weight", "kind"];
@@ -50,6 +54,12 @@ export function normalizeLeadMinutes(value, fallback = MIN_NOTIFY_LEAD_MINUTES) 
   return Math.max(MIN_NOTIFY_LEAD_MINUTES, Math.round(parsed));
 }
 
+export function normalizeIntervalMinutes(value, fallback = DEFAULT_NOTIFY_INTERVAL_MINUTES) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(MIN_NOTIFY_INTERVAL_MINUTES, Math.round(parsed / 5) * 5);
+}
+
 export function normalizePreferences(raw = {}) {
   const leadFallback = raw.notifyLeadMinutes == null && raw.notifyIntervalMinutes != null
     ? raw.notifyIntervalMinutes
@@ -59,9 +69,11 @@ export function normalizePreferences(raw = {}) {
     eatingHours: normalizeHours(raw.eatingHours, DEFAULT_EATING_HOURS),
     notifyEnabled: Boolean(raw.notifyEnabled),
     notifyLeadMinutes: normalizeLeadMinutes(raw.notifyLeadMinutes ?? leadFallback),
+    notifyIntervalMinutes: normalizeIntervalMinutes(raw.notifyIntervalMinutes),
     notifyMessage: String(raw.notifyMessage ?? DEFAULT_NOTIFY_MESSAGE),
     lastWarnedBlockId: String(raw.lastWarnedBlockId ?? ""),
-    lastStartedBlockId: String(raw.lastStartedBlockId ?? "")
+    lastStartedBlockId: String(raw.lastStartedBlockId ?? ""),
+    lastRemindedAt: String(raw.lastRemindedAt ?? "")
   };
 }
 
@@ -290,11 +302,31 @@ export function resolveCycle(blocks = [], preferences, now = Date.now(), idFacto
   return { blocks: nextBlocks, events };
 }
 
+export function isReminderDue(lastRemindedAt, intervalMinutes, now = Date.now(), startedAt = null) {
+  const intervalMs = normalizeIntervalMinutes(intervalMinutes) * 60 * 1000;
+  const nowMs = new Date(now).getTime();
+  const anchor = lastRemindedAt || startedAt;
+  if (!anchor || !Number.isFinite(nowMs)) return false;
+  const anchorMs = new Date(anchor).getTime();
+  if (!Number.isFinite(anchorMs)) return false;
+  return nowMs - anchorMs >= intervalMs;
+}
+
+export function notifyEventLabel(event) {
+  if (event === "started") return "Starting";
+  if (event === "ending") return "Almost done";
+  if (event === "reminder") return "Reminder";
+  return "Starting";
+}
+
 export function pendingNotifyEvents(block, preferences, now = Date.now()) {
   const prefs = normalizePreferences(preferences);
   if (!block || block.endedAt) return [];
   const events = [];
   if (prefs.lastStartedBlockId !== block.id) events.push("started");
+  if (isReminderDue(prefs.lastRemindedAt, prefs.notifyIntervalMinutes, now, block.startedAt)) {
+    events.push("reminder");
+  }
   if (isAlmostDone(block, now, prefs) && prefs.lastWarnedBlockId !== block.id) {
     events.push("ending");
   }
@@ -321,7 +353,11 @@ export function buildNotificationPayload({
   return {
     title: "Lifti",
     body: interpolateMessage(prefs.notifyMessage, context),
-    tag: event === "Starting" ? "lifti-fasting-start" : "lifti-fasting-ending"
+    tag: event === "Starting"
+      ? "lifti-fasting-start"
+      : event === "Reminder"
+        ? "lifti-fasting-reminder"
+        : "lifti-fasting-ending"
   };
 }
 
@@ -333,8 +369,9 @@ export function buildNotifySnapshot({ preferences, block, weightLabel } = {}) {
   return {
     enabled: Boolean(prefs.notifyEnabled && current),
     blockId: current?.id || "",
-    intervalMinutes: prefs.notifyLeadMinutes,
+    intervalMinutes: prefs.notifyIntervalMinutes,
     leadMinutes: prefs.notifyLeadMinutes,
+    lastRemindedAt: prefs.lastRemindedAt || "",
     messageTemplate: prefs.notifyMessage,
     weightLabel: weightLabel || "—",
     kind,
