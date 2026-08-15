@@ -22,6 +22,7 @@ async function main() {
 
   const configs = [
     { name: "lifti-workout-390.png", width: 390, height: 844, hash: "#workout" },
+    { name: "lifti-fasting-390.png", width: 390, height: 844, hash: "#fasting" },
     { name: "lifti-history-390.png", width: 390, height: 844, hash: "#history" },
     { name: "lifti-settings-390.png", width: 390, height: 844, hash: "#settings" },
     { name: "lifti-workout-768.png", width: 768, height: 1024, hash: "#workout" },
