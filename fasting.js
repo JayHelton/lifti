@@ -1,41 +1,73 @@
-export const MIN_NOTIFY_INTERVAL_MINUTES = 10;
+export const MIN_BLOCK_HOURS = 1;
+export const MAX_BLOCK_HOURS = 48;
+export const DEFAULT_FASTING_HOURS = 12;
+export const DEFAULT_EATING_HOURS = 8;
+export const MIN_NOTIFY_LEAD_MINUTES = 10;
 
-export const DEFAULT_NOTIFY_MESSAGE = "{status} for {elapsed}. Weight {weight}.";
+export const DEFAULT_NOTIFY_MESSAGE = "{event}: {status} · {remaining} left · next {next}. Weight {weight}.";
 
 export const DEFAULT_FASTING_PREFERENCES = {
+  fastingHours: DEFAULT_FASTING_HOURS,
+  eatingHours: DEFAULT_EATING_HOURS,
   notifyEnabled: false,
-  notifyIntervalMinutes: MIN_NOTIFY_INTERVAL_MINUTES,
+  notifyLeadMinutes: MIN_NOTIFY_LEAD_MINUTES,
   notifyMessage: DEFAULT_NOTIFY_MESSAGE,
-  eatingNote: "",
-  fastingNote: "",
-  lastNotifiedAt: ""
+  lastWarnedBlockId: "",
+  lastStartedBlockId: ""
 };
 
-export const NOTIFY_TOKENS = ["status", "elapsed", "weight", "note", "kind"];
+export const NOTIFY_TOKENS = ["event", "status", "elapsed", "remaining", "next", "hours", "weight", "kind"];
+
+export const CYCLE_PRESETS = [
+  { fasting: 12, eating: 8, label: "12/8" },
+  { fasting: 16, eating: 8, label: "16/8" },
+  { fasting: 18, eating: 6, label: "18/6" },
+  { fasting: 20, eating: 4, label: "20/4" },
+  { fasting: 14, eating: 10, label: "14/10" }
+];
 
 export function isBlockKind(value) {
   return value === "eating" || value === "fasting";
 }
 
 export function statusLabel(kind) {
-  return kind === "eating" ? "Eating" : "Not eating";
+  return kind === "eating" ? "Eating" : "Fasting";
 }
 
-export function normalizeIntervalMinutes(value, fallback = MIN_NOTIFY_INTERVAL_MINUTES) {
+export function nextKind(kind) {
+  return kind === "eating" ? "fasting" : "eating";
+}
+
+export function normalizeHours(value, fallback = DEFAULT_FASTING_HOURS) {
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
-  return Math.max(MIN_NOTIFY_INTERVAL_MINUTES, Math.round(parsed));
+  return Math.min(MAX_BLOCK_HOURS, Math.max(MIN_BLOCK_HOURS, Math.round(parsed)));
+}
+
+export function normalizeLeadMinutes(value, fallback = MIN_NOTIFY_LEAD_MINUTES) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(MIN_NOTIFY_LEAD_MINUTES, Math.round(parsed));
 }
 
 export function normalizePreferences(raw = {}) {
+  const leadFallback = raw.notifyLeadMinutes == null && raw.notifyIntervalMinutes != null
+    ? raw.notifyIntervalMinutes
+    : MIN_NOTIFY_LEAD_MINUTES;
   return {
+    fastingHours: normalizeHours(raw.fastingHours, DEFAULT_FASTING_HOURS),
+    eatingHours: normalizeHours(raw.eatingHours, DEFAULT_EATING_HOURS),
     notifyEnabled: Boolean(raw.notifyEnabled),
-    notifyIntervalMinutes: normalizeIntervalMinutes(raw.notifyIntervalMinutes),
+    notifyLeadMinutes: normalizeLeadMinutes(raw.notifyLeadMinutes ?? leadFallback),
     notifyMessage: String(raw.notifyMessage ?? DEFAULT_NOTIFY_MESSAGE),
-    eatingNote: String(raw.eatingNote ?? ""),
-    fastingNote: String(raw.fastingNote ?? ""),
-    lastNotifiedAt: String(raw.lastNotifiedAt ?? "")
+    lastWarnedBlockId: String(raw.lastWarnedBlockId ?? ""),
+    lastStartedBlockId: String(raw.lastStartedBlockId ?? "")
   };
+}
+
+export function hoursForKind(preferences, kind) {
+  const prefs = normalizePreferences(preferences);
+  return kind === "eating" ? prefs.eatingHours : prefs.fastingHours;
 }
 
 export function formatElapsed(ms) {
@@ -80,7 +112,7 @@ export function formatWeightLabel(weightInfo, unit = "lb") {
 }
 
 export function interpolateMessage(template, context = {}) {
-  return String(template ?? "").replaceAll(/\{(status|elapsed|weight|note|kind)\}/g, (_, key) => {
+  return String(template ?? "").replaceAll(/\{(event|status|elapsed|remaining|next|hours|weight|note|kind)\}/g, (_, key) => {
     const value = context[key];
     if (value == null || value === "") return "—";
     return String(value);
@@ -94,32 +126,66 @@ export function elapsedMs(startedAt, now = Date.now()) {
   return Math.max(0, current - start);
 }
 
-export function buildNotifyContext({ kind, note, startedAt, now = Date.now(), weightLabel } = {}) {
+export function plannedMs(block, preferences) {
+  const hours = Number(block?.hours) > 0
+    ? normalizeHours(block.hours, hoursForKind(preferences, block?.kind))
+    : hoursForKind(preferences, block?.kind);
+  return hours * 60 * 60 * 1000;
+}
+
+export function remainingMs(block, now = Date.now(), preferences) {
+  if (!block?.startedAt) return 0;
+  return Math.max(0, plannedMs(block, preferences) - elapsedMs(block.startedAt, now));
+}
+
+export function blockEndsAt(block, preferences) {
+  if (!block?.startedAt) return "";
+  const start = new Date(block.startedAt).getTime();
+  if (!Number.isFinite(start)) return "";
+  return new Date(start + plannedMs(block, preferences)).toISOString();
+}
+
+export function isBlockComplete(block, now = Date.now(), preferences) {
+  return Boolean(block?.startedAt) && remainingMs(block, now, preferences) <= 0;
+}
+
+export function isAlmostDone(block, now = Date.now(), preferences) {
+  const prefs = normalizePreferences(preferences);
+  const leadMs = prefs.notifyLeadMinutes * 60 * 1000;
+  const remaining = remainingMs(block, now, prefs);
+  return remaining > 0 && remaining <= leadMs;
+}
+
+export function buildNotifyContext({
+  kind,
+  hours,
+  startedAt,
+  now = Date.now(),
+  weightLabel,
+  event = "Almost done",
+  preferences
+} = {}) {
+  const prefs = normalizePreferences(preferences);
+  const block = { kind, hours: hours || hoursForKind(prefs, kind), startedAt };
+  const next = nextKind(kind);
   return {
+    event,
     kind: kind === "eating" ? "eating" : "fasting",
     status: statusLabel(kind),
+    next: statusLabel(next),
+    hours: `${block.hours}h`,
     elapsed: formatElapsed(elapsedMs(startedAt, now)),
-    weight: weightLabel || "—",
-    note: String(note || "").trim() || "—"
+    remaining: formatElapsed(remainingMs(block, now, prefs)),
+    weight: weightLabel || "—"
   };
 }
 
-export function isNotificationDue(lastNotifiedAt, intervalMinutes, now = Date.now(), startedAt = null) {
-  const intervalMs = normalizeIntervalMinutes(intervalMinutes) * 60 * 1000;
-  const nowMs = new Date(now).getTime();
-  if (!Number.isFinite(nowMs)) return false;
-  const anchor = lastNotifiedAt || startedAt;
-  if (!anchor) return false;
-  const anchorMs = new Date(anchor).getTime();
-  if (!Number.isFinite(anchorMs)) return false;
-  return nowMs - anchorMs >= intervalMs;
-}
-
-export function createBlock({ id, kind, note, startedAt } = {}) {
+export function createBlock({ id, kind, hours, startedAt, preferences } = {}) {
+  const safeKind = isBlockKind(kind) ? kind : "fasting";
   return {
     id: id || `fast-${Date.now().toString(36)}`,
-    kind: isBlockKind(kind) ? kind : "fasting",
-    note: String(note ?? ""),
+    kind: safeKind,
+    hours: hours || hoursForKind(preferences, safeKind),
     startedAt: startedAt || new Date().toISOString(),
     endedAt: null
   };
@@ -146,37 +212,93 @@ export function activeBlock(blocks = []) {
   return blocks.find((block) => block && !block.endedAt) || null;
 }
 
-export function draftNoteForKind(preferences, kind) {
+export function resolveCycle(blocks = [], preferences, now = Date.now(), idFactory) {
   const prefs = normalizePreferences(preferences);
-  return kind === "eating" ? prefs.eatingNote : prefs.fastingNote;
+  const nextBlocks = Array.isArray(blocks) ? blocks.map((block) => ({ ...block })) : [];
+  const events = [];
+  let makeId = typeof idFactory === "function" ? idFactory : null;
+  let serial = 0;
+
+  for (let guard = 0; guard < 48; guard += 1) {
+    const current = activeBlock(nextBlocks);
+    if (!current || !isBlockComplete(current, now, prefs)) break;
+
+    const endedAt = blockEndsAt(current, prefs) || new Date(now).toISOString();
+    const closed = closeBlock(current, endedAt);
+    const index = nextBlocks.findIndex((block) => block.id === current.id);
+    if (index >= 0) nextBlocks[index] = closed;
+    events.push({ type: "ended", block: closed });
+
+    const kind = nextKind(closed.kind);
+    serial += 1;
+    const started = createBlock({
+      id: makeId ? makeId() : `fast-cycle-${serial}`,
+      kind,
+      hours: hoursForKind(prefs, kind),
+      startedAt: endedAt,
+      preferences: prefs
+    });
+    nextBlocks.push(started);
+    events.push({ type: "started", block: started });
+  }
+
+  return { blocks: nextBlocks, events };
 }
 
-export function buildNotificationPayload({ preferences, block, weightLabel, now = Date.now() } = {}) {
+export function pendingNotifyEvents(block, preferences, now = Date.now()) {
+  const prefs = normalizePreferences(preferences);
+  if (!block || block.endedAt) return [];
+  const events = [];
+  if (prefs.lastStartedBlockId !== block.id) events.push("started");
+  if (isAlmostDone(block, now, prefs) && prefs.lastWarnedBlockId !== block.id) {
+    events.push("ending");
+  }
+  return events;
+}
+
+export function buildNotificationPayload({
+  preferences,
+  block,
+  weightLabel,
+  now = Date.now(),
+  event = "Almost done"
+} = {}) {
   const prefs = normalizePreferences(preferences);
   const context = buildNotifyContext({
     kind: block?.kind,
-    note: block?.note,
+    hours: block?.hours,
     startedAt: block?.startedAt,
     now,
-    weightLabel
+    weightLabel,
+    event,
+    preferences: prefs
   });
   return {
     title: "Lifti",
     body: interpolateMessage(prefs.notifyMessage, context),
-    tag: "lifti-fasting-status"
+    tag: event === "Starting" ? "lifti-fasting-start" : "lifti-fasting-ending"
   };
 }
 
 export function buildNotifySnapshot({ preferences, block, weightLabel } = {}) {
   const prefs = normalizePreferences(preferences);
+  const current = block && !block.endedAt ? block : null;
+  const kind = current?.kind || "fasting";
+  const next = nextKind(kind);
   return {
-    enabled: Boolean(prefs.notifyEnabled && block && !block.endedAt),
-    intervalMinutes: prefs.notifyIntervalMinutes,
+    enabled: Boolean(prefs.notifyEnabled && current),
+    blockId: current?.id || "",
+    intervalMinutes: prefs.notifyLeadMinutes,
+    leadMinutes: prefs.notifyLeadMinutes,
     messageTemplate: prefs.notifyMessage,
     weightLabel: weightLabel || "—",
-    kind: block?.kind || "fasting",
-    note: block?.note || "",
-    startedAt: block?.startedAt || "",
-    lastNotifiedAt: prefs.lastNotifiedAt || ""
+    kind,
+    hours: current?.hours || hoursForKind(prefs, kind),
+    nextKind: next,
+    nextHours: hoursForKind(prefs, next),
+    startedAt: current?.startedAt || "",
+    endsAt: current ? blockEndsAt(current, prefs) : "",
+    lastWarnedBlockId: prefs.lastWarnedBlockId || "",
+    lastStartedBlockId: prefs.lastStartedBlockId || ""
   };
 }

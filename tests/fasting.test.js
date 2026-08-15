@@ -1,39 +1,66 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  MIN_NOTIFY_INTERVAL_MINUTES,
+  MIN_NOTIFY_LEAD_MINUTES,
   activeBlock,
   blockDurationSeconds,
+  blockEndsAt,
   buildNotificationPayload,
   buildNotifyContext,
   buildNotifySnapshot,
   closeBlock,
   createBlock,
-  draftNoteForKind,
   formatElapsed,
   formatElapsedClock,
   formatWeightLabel,
+  hoursForKind,
   interpolateMessage,
-  isNotificationDue,
+  isAlmostDone,
+  isBlockComplete,
   latestRegisteredWeight,
-  normalizeIntervalMinutes,
+  nextKind,
+  normalizeHours,
+  normalizeLeadMinutes,
   normalizePreferences,
+  pendingNotifyEvents,
+  remainingMs,
+  resolveCycle,
   statusLabel
 } from "../fasting.js";
 
-test("normalizeIntervalMinutes floors at 10", () => {
-  assert.equal(normalizeIntervalMinutes(10), 10);
-  assert.equal(normalizeIntervalMinutes(7), MIN_NOTIFY_INTERVAL_MINUTES);
-  assert.equal(normalizeIntervalMinutes("15"), 15);
-  assert.equal(normalizeIntervalMinutes("nope"), 10);
-  assert.equal(normalizeIntervalMinutes(10.4), 10);
-  assert.equal(normalizeIntervalMinutes(10.6), 11);
+test("normalizeHours clamps to 1–48", () => {
+  assert.equal(normalizeHours(12), 12);
+  assert.equal(normalizeHours(0), 1);
+  assert.equal(normalizeHours(60), 48);
+  assert.equal(normalizeHours("8"), 8);
+  assert.equal(normalizeHours("nope", 12), 12);
 });
 
-test("status labels distinguish eating from not eating", () => {
+test("normalizeLeadMinutes floors at 10", () => {
+  assert.equal(normalizeLeadMinutes(10), 10);
+  assert.equal(normalizeLeadMinutes(7), MIN_NOTIFY_LEAD_MINUTES);
+  assert.equal(normalizeLeadMinutes("30"), 30);
+});
+
+test("status labels and cycle kinds", () => {
   assert.equal(statusLabel("eating"), "Eating");
-  assert.equal(statusLabel("fasting"), "Not eating");
-  assert.equal(statusLabel("other"), "Not eating");
+  assert.equal(statusLabel("fasting"), "Fasting");
+  assert.equal(nextKind("fasting"), "eating");
+  assert.equal(nextKind("eating"), "fasting");
+});
+
+test("preferences default to a 12h fast / 8h eat cycle", () => {
+  const prefs = normalizePreferences({});
+  assert.equal(prefs.fastingHours, 12);
+  assert.equal(prefs.eatingHours, 8);
+  assert.equal(hoursForKind(prefs, "fasting"), 12);
+  assert.equal(hoursForKind(prefs, "eating"), 8);
+  assert.equal(prefs.notifyLeadMinutes, 10);
+});
+
+test("legacy interval minutes become the almost-done lead", () => {
+  const prefs = normalizePreferences({ notifyIntervalMinutes: 15 });
+  assert.equal(prefs.notifyLeadMinutes, 15);
 });
 
 test("formatElapsed uses compact units", () => {
@@ -63,97 +90,157 @@ test("latestRegisteredWeight prefers createdAt over older dates", () => {
   assert.equal(formatWeightLabel(null), "—");
 });
 
-test("interpolateMessage fills tokens and blanks missing values", () => {
-  const text = interpolateMessage("{status} for {elapsed}. Weight {weight}. {note}", {
-    status: "Not eating",
-    elapsed: "10m 00s",
-    weight: "192.4 lb",
-    note: "Black coffee"
+test("interpolateMessage fills cycle tokens including weight", () => {
+  const text = interpolateMessage("{event}: {status} · {remaining} left · next {next}. Weight {weight}.", {
+    event: "Almost done",
+    status: "Fasting",
+    remaining: "10m 00s",
+    next: "Eating",
+    weight: "192.4 lb"
   });
-  assert.equal(text, "Not eating for 10m 00s. Weight 192.4 lb. Black coffee");
+  assert.equal(text, "Almost done: Fasting · 10m 00s left · next Eating. Weight 192.4 lb.");
   assert.equal(interpolateMessage("Weight {weight}", {}), "Weight —");
 });
 
-test("notification is due only after a full interval from start or last ping", () => {
-  const start = "2026-08-15T10:00:00.000Z";
-  assert.equal(isNotificationDue("", 10, "2026-08-15T10:09:00.000Z", start), false);
-  assert.equal(isNotificationDue("", 10, "2026-08-15T10:10:00.000Z", start), true);
-  assert.equal(isNotificationDue("2026-08-15T10:10:00.000Z", 10, "2026-08-15T10:19:00.000Z", start), false);
-  assert.equal(isNotificationDue("2026-08-15T10:10:00.000Z", 10, "2026-08-15T10:20:00.000Z", start), true);
-  assert.equal(isNotificationDue("", 5, "2026-08-15T10:05:00.000Z", start), false);
-});
-
-test("create and close blocks keep free-form notes", () => {
+test("remaining time and almost-done use the planned hours", () => {
+  const prefs = normalizePreferences({ fastingHours: 12, notifyLeadMinutes: 10 });
   const block = createBlock({
     id: "fast-1",
     kind: "fasting",
-    note: "Water and salt",
+    hours: 12,
+    startedAt: "2026-08-15T10:00:00.000Z"
+  });
+  assert.equal(blockEndsAt(block, prefs), "2026-08-15T22:00:00.000Z");
+  assert.equal(remainingMs(block, "2026-08-15T21:50:00.000Z", prefs), 10 * 60 * 1000);
+  assert.equal(isAlmostDone(block, "2026-08-15T21:49:00.000Z", prefs), false);
+  assert.equal(isAlmostDone(block, "2026-08-15T21:50:00.000Z", prefs), true);
+  assert.equal(isBlockComplete(block, "2026-08-15T21:59:00.000Z", prefs), false);
+  assert.equal(isBlockComplete(block, "2026-08-15T22:00:00.000Z", prefs), true);
+});
+
+test("create and close blocks keep planned hours", () => {
+  const block = createBlock({
+    id: "fast-1",
+    kind: "fasting",
+    hours: 12,
     startedAt: "2026-08-15T10:00:00.000Z"
   });
   assert.equal(block.endedAt, null);
-  assert.equal(block.note, "Water and salt");
-  const closed = closeBlock(block, "2026-08-15T18:00:00.000Z");
-  assert.equal(closed.endedAt, "2026-08-15T18:00:00.000Z");
-  assert.equal(blockDurationSeconds(closed), 8 * 60 * 60);
+  assert.equal(block.hours, 12);
+  const closed = closeBlock(block, "2026-08-15T22:00:00.000Z");
+  assert.equal(closed.endedAt, "2026-08-15T22:00:00.000Z");
+  assert.equal(blockDurationSeconds(closed), 12 * 60 * 60);
   assert.equal(activeBlock([closed]), null);
   assert.equal(activeBlock([block])?.id, "fast-1");
 });
 
-test("draft notes are free-form per block kind", () => {
-  const prefs = normalizePreferences({
-    eatingNote: "Lunch window, protein first",
-    fastingNote: "Black coffee only"
+test("resolveCycle walks fasting then eating hours", () => {
+  const prefs = normalizePreferences({ fastingHours: 12, eatingHours: 8 });
+  const start = createBlock({
+    id: "fast-1",
+    kind: "fasting",
+    hours: 12,
+    startedAt: "2026-08-15T10:00:00.000Z"
   });
-  assert.equal(draftNoteForKind(prefs, "eating"), "Lunch window, protein first");
-  assert.equal(draftNoteForKind(prefs, "fasting"), "Black coffee only");
+  const afterFast = resolveCycle([start], prefs, "2026-08-15T22:00:00.000Z", () => "eat-1");
+  const eating = activeBlock(afterFast.blocks);
+  assert.equal(eating.kind, "eating");
+  assert.equal(eating.hours, 8);
+  assert.equal(eating.startedAt, "2026-08-15T22:00:00.000Z");
+  assert.equal(afterFast.events.map((event) => event.type).join(","), "ended,started");
+
+  const afterEat = resolveCycle(afterFast.blocks, prefs, "2026-08-16T06:00:00.000Z", () => "fast-2");
+  const fasting = activeBlock(afterEat.blocks);
+  assert.equal(fasting.kind, "fasting");
+  assert.equal(fasting.hours, 12);
+  assert.equal(fasting.startedAt, "2026-08-16T06:00:00.000Z");
+});
+
+test("pending notify events fire at start and almost-done", () => {
+  const block = createBlock({
+    id: "fast-1",
+    kind: "fasting",
+    hours: 12,
+    startedAt: "2026-08-15T10:00:00.000Z"
+  });
+  const startEvents = pendingNotifyEvents(block, { notifyLeadMinutes: 10 }, "2026-08-15T10:00:00.000Z");
+  assert.deepEqual(startEvents, ["started"]);
+
+  const mid = pendingNotifyEvents(
+    block,
+    { notifyLeadMinutes: 10, lastStartedBlockId: "fast-1" },
+    "2026-08-15T12:00:00.000Z"
+  );
+  assert.deepEqual(mid, []);
+
+  const ending = pendingNotifyEvents(
+    block,
+    { notifyLeadMinutes: 10, lastStartedBlockId: "fast-1" },
+    "2026-08-15T21:50:00.000Z"
+  );
+  assert.deepEqual(ending, ["ending"]);
 });
 
 test("notification payload uses the configured message and latest weight", () => {
   const payload = buildNotificationPayload({
     preferences: {
-      notifyMessage: "{status} · {elapsed} · {weight}",
-      notifyIntervalMinutes: 10
+      notifyMessage: "{event}: {status} · next {next} · {weight}",
+      fastingHours: 12,
+      eatingHours: 8
     },
     block: createBlock({
       kind: "fasting",
-      note: "OMAD prep",
+      hours: 12,
       startedAt: "2026-08-15T10:00:00.000Z"
     }),
     weightLabel: "192.4 lb",
-    now: "2026-08-15T12:30:00.000Z"
+    now: "2026-08-15T21:50:00.000Z",
+    event: "Almost done"
   });
   assert.equal(payload.title, "Lifti");
-  assert.equal(payload.body, "Not eating · 2h 30m · 192.4 lb");
-  assert.equal(payload.tag, "lifti-fasting-status");
+  assert.equal(payload.body, "Almost done: Fasting · next Eating · 192.4 lb");
+  assert.equal(payload.tag, "lifti-fasting-ending");
 });
 
 test("notify snapshot is disabled when no block is running", () => {
   const snapshot = buildNotifySnapshot({
-    preferences: { notifyEnabled: true, notifyIntervalMinutes: 10 },
+    preferences: { notifyEnabled: true, fastingHours: 12, eatingHours: 8 },
     block: null,
     weightLabel: "192.4 lb"
   });
   assert.equal(snapshot.enabled, false);
   const running = buildNotifySnapshot({
-    preferences: { notifyEnabled: true, lastNotifiedAt: "2026-08-15T10:10:00.000Z" },
-    block: createBlock({ kind: "eating", startedAt: "2026-08-15T10:00:00.000Z" }),
+    preferences: { notifyEnabled: true, lastStartedBlockId: "eat-1" },
+    block: createBlock({
+      id: "eat-1",
+      kind: "eating",
+      hours: 8,
+      startedAt: "2026-08-15T10:00:00.000Z"
+    }),
     weightLabel: "192.4 lb"
   });
   assert.equal(running.enabled, true);
   assert.equal(running.kind, "eating");
-  assert.equal(running.lastNotifiedAt, "2026-08-15T10:10:00.000Z");
+  assert.equal(running.nextKind, "fasting");
+  assert.equal(running.hours, 8);
+  assert.equal(running.nextHours, 12);
+  assert.equal(running.endsAt, "2026-08-15T18:00:00.000Z");
 });
 
-test("buildNotifyContext maps kind to status text", () => {
+test("buildNotifyContext maps kind to the next period", () => {
   const context = buildNotifyContext({
     kind: "eating",
-    note: "Dinner",
+    hours: 8,
     startedAt: "2026-08-15T10:00:00.000Z",
     now: "2026-08-15T10:05:00.000Z",
-    weightLabel: "200.0 lb"
+    weightLabel: "200.0 lb",
+    event: "Starting",
+    preferences: { eatingHours: 8, fastingHours: 12 }
   });
   assert.equal(context.status, "Eating");
+  assert.equal(context.next, "Fasting");
   assert.equal(context.kind, "eating");
+  assert.equal(context.hours, "8h");
   assert.equal(context.elapsed, "5m 00s");
-  assert.equal(context.note, "Dinner");
+  assert.equal(context.event, "Starting");
 });

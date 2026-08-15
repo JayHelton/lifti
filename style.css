@@ -914,6 +914,10 @@ h3 {
   gap: var(--space-2);
 }
 
+.fasting-screen .filter-grid {
+  grid-template-columns: 1fr 1fr;
+}
+
 .fasting-timer-card {
   --surface: var(--grey-800);
   display: flex;

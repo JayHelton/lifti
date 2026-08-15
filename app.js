@@ -34,9 +34,15 @@ import {
   createBlock,
   DEFAULT_FASTING_PREFERENCES,
   formatWeightLabel,
-  isNotificationDue,
+  hoursForKind,
+  isBlockComplete,
   latestRegisteredWeight,
+  nextKind,
+  normalizeHours,
+  normalizeLeadMinutes,
   normalizePreferences,
+  pendingNotifyEvents,
+  resolveCycle,
   statusLabel
 } from "./fasting.js";
 
@@ -81,6 +87,7 @@ let deferredInstallPrompt = null;
 let toastTimer = null;
 let fastingTickTimer = null;
 let fastingNotifyLock = false;
+let fastingCycleLock = false;
 
 function initialView() {
   const fromHash = window.location.hash.replace("#", "");
@@ -506,7 +513,7 @@ async function registerFastingPeriodicSync() {
     const registration = await navigator.serviceWorker?.ready;
     if (!registration?.periodicSync || !state.fasting.notifyEnabled) return;
     await registration.periodicSync.register("fasting-status", {
-      minInterval: Math.max(10, state.fasting.notifyIntervalMinutes) * 60 * 1000
+      minInterval: Math.max(10, state.fasting.notifyLeadMinutes) * 60 * 1000
     });
   } catch {
     // Periodic background sync is optional; the in-app timer still runs.
@@ -526,77 +533,73 @@ async function syncFastingNotifySnapshot() {
   registration?.active?.postMessage({ type: "SYNC_FASTING_NOTIFY", snapshot });
 }
 
-function readFastingDraft(kind, fallback) {
-  const field = document.querySelector(`textarea[data-bind="fasting-note"][data-kind="${kind}"]`);
-  if (field) return field.value;
-  if (fallback != null) return String(fallback);
-  return kind === "eating" ? state.fasting.eatingNote : state.fasting.fastingNote;
-}
-
-async function startFastingBlock(kind, noteOverride) {
+async function startFastingBlock(kind) {
   const now = new Date().toISOString();
-  const note = noteOverride != null ? String(noteOverride) : readFastingDraft(kind);
-  const draftPartial = kind === "eating" ? { eatingNote: note } : { fastingNote: note };
-  state.fasting = normalizePreferences({
-    ...state.fasting,
-    ...draftPartial,
-    lastNotifiedAt: ""
-  });
-
+  const hours = hoursForKind(state.fasting, kind);
   const current = activeBlock(state.fastingBlocks);
   if (current) {
-    const finished = closeBlock(current, now);
-    await put("fastingBlocks", finished);
+    await put("fastingBlocks", closeBlock(current, now));
   }
 
   const block = createBlock({
     id: uid("fast"),
     kind,
-    note,
-    startedAt: now
+    hours,
+    startedAt: now,
+    preferences: state.fasting
   });
   await put("fastingBlocks", block);
-  await persistFastingPreferences({ ...draftPartial, lastNotifiedAt: "" }, { renderAfter: false });
+  await persistFastingPreferences({
+    lastWarnedBlockId: "",
+    lastStartedBlockId: ""
+  }, { renderAfter: false });
   await loadData();
-  setToast(`${statusLabel(kind)} started`);
+  setToast(`${statusLabel(kind)} ${hours}h started`);
   renderState();
 }
 
 async function stopFastingBlock() {
   const current = activeBlock(state.fastingBlocks);
   if (!current) return;
-  const finished = closeBlock(current, new Date().toISOString());
-  await put("fastingBlocks", finished);
-  await persistFastingPreferences({ lastNotifiedAt: "" }, { renderAfter: false });
+  await put("fastingBlocks", closeBlock(current, new Date().toISOString()));
+  await persistFastingPreferences({
+    lastWarnedBlockId: "",
+    lastStartedBlockId: current.id
+  }, { renderAfter: false });
   await loadData();
-  setToast("Timer stopped");
+  setToast("Cycle stopped");
   renderState();
 }
 
 async function switchFastingBlock() {
   const current = activeBlock(state.fastingBlocks);
-  const nextKind = current?.kind === "eating" ? "fasting" : "eating";
-  await startFastingBlock(nextKind, readFastingDraft(nextKind));
+  await startFastingBlock(nextKind(current?.kind));
 }
 
-async function updateFastingDraft(kind, note) {
-  const text = String(note ?? "");
-  const partial = kind === "eating" ? { eatingNote: text } : { fastingNote: text };
-  state.fasting = normalizePreferences({
-    ...state.fasting,
-    ...partial
-  });
+async function setFastingCycle(fastingHours, eatingHours) {
+  const nextFasting = normalizeHours(fastingHours, state.fasting.fastingHours);
+  const nextEating = normalizeHours(eatingHours, state.fasting.eatingHours);
   const current = activeBlock(state.fastingBlocks);
-  if (current && current.kind === kind) {
-    current.note = text;
+  if (current) {
+    current.hours = current.kind === "eating" ? nextEating : nextFasting;
     await put("fastingBlocks", clone(current));
   }
-  await persistFastingPreferences(partial, { renderAfter: false });
+  await persistFastingPreferences({
+    fastingHours: nextFasting,
+    eatingHours: nextEating
+  });
 }
 
 async function updateFastingSetting(field, value) {
-  if (field === "notifyIntervalMinutes") {
-    await persistFastingPreferences({ notifyIntervalMinutes: value });
+  if (field === "fastingHours" || field === "eatingHours") {
+    await setFastingCycle(
+      field === "fastingHours" ? value : state.fasting.fastingHours,
+      field === "eatingHours" ? value : state.fasting.eatingHours
+    );
+    return;
+  }
+  if (field === "notifyLeadMinutes") {
+    await persistFastingPreferences({ notifyLeadMinutes: normalizeLeadMinutes(value) });
     return;
   }
   if (field === "notifyMessage") {
@@ -644,7 +647,7 @@ async function enableFastingNotifications() {
     return;
   }
   await persistFastingPreferences({ notifyEnabled: true });
-  setToast("Status pings on");
+  setToast("Period pings on");
   renderState();
 }
 
@@ -679,18 +682,44 @@ async function sendTestFastingNotification() {
     renderState();
     return;
   }
+  const current = activeBlock(state.fastingBlocks);
   const payload = buildNotificationPayload({
     preferences: state.fasting,
-    block: activeBlock(state.fastingBlocks) || createBlock({
+    block: current || createBlock({
       kind: "fasting",
-      note: state.fasting.fastingNote,
-      startedAt: new Date().toISOString()
+      hours: hoursForKind(state.fasting, "fasting"),
+      startedAt: new Date().toISOString(),
+      preferences: state.fasting
     }),
-    weightLabel: currentWeightLabel()
+    weightLabel: currentWeightLabel(),
+    event: current ? "Almost done" : "Starting"
   });
   await showFastingNotification(payload, { test: true });
   setToast("Test ping sent");
   renderState();
+}
+
+async function maybeAdvanceFastingCycle() {
+  if (fastingCycleLock) return;
+  const current = activeBlock(state.fastingBlocks);
+  if (!current || !isBlockComplete(current, Date.now(), state.fasting)) return;
+
+  fastingCycleLock = true;
+  try {
+    const result = resolveCycle(state.fastingBlocks, state.fasting, Date.now(), () => uid("fast"));
+    for (const block of result.blocks) {
+      await put("fastingBlocks", block);
+    }
+    state.fastingBlocks = sortByDateDesc(result.blocks, "startedAt");
+    const started = [...result.events].reverse().find((event) => event.type === "started");
+    if (started) {
+      setToast(`${statusLabel(started.block.kind)} ${started.block.hours}h started`);
+    }
+    await persistFastingPreferences({ lastWarnedBlockId: "" }, { renderAfter: false });
+    renderState();
+  } finally {
+    fastingCycleLock = false;
+  }
 }
 
 async function maybeSendFastingNotification() {
@@ -698,20 +727,27 @@ async function maybeSendFastingNotification() {
   const current = activeBlock(state.fastingBlocks);
   if (!current || !state.fasting.notifyEnabled) return;
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  if (!isNotificationDue(state.fasting.lastNotifiedAt, state.fasting.notifyIntervalMinutes, Date.now(), current.startedAt)) {
-    return;
-  }
+
+  const events = pendingNotifyEvents(current, state.fasting, Date.now());
+  if (!events.length) return;
 
   fastingNotifyLock = true;
   try {
-    const payload = buildNotificationPayload({
-      preferences: state.fasting,
-      block: current,
-      weightLabel: currentWeightLabel()
-    });
-    const shown = await showFastingNotification(payload);
-    if (shown) {
-      await persistFastingPreferences({ lastNotifiedAt: new Date().toISOString() }, { renderAfter: false });
+    const updates = {};
+    for (const event of events) {
+      const payload = buildNotificationPayload({
+        preferences: state.fasting,
+        block: current,
+        weightLabel: currentWeightLabel(),
+        event: event === "started" ? "Starting" : "Almost done"
+      });
+      const shown = await showFastingNotification(payload);
+      if (!shown) continue;
+      if (event === "started") updates.lastStartedBlockId = current.id;
+      if (event === "ending") updates.lastWarnedBlockId = current.id;
+    }
+    if (Object.keys(updates).length) {
+      await persistFastingPreferences(updates, { renderAfter: false });
     }
   } finally {
     fastingNotifyLock = false;
@@ -721,8 +757,12 @@ async function maybeSendFastingNotification() {
 function startFastingClocks() {
   if (fastingTickTimer) clearInterval(fastingTickTimer);
   fastingTickTimer = setInterval(() => {
-    tickFastingClock(state);
-    maybeSendFastingNotification();
+    maybeAdvanceFastingCycle()
+      .then(() => {
+        tickFastingClock(state);
+        return maybeSendFastingNotification();
+      })
+      .catch(() => {});
   }, FASTING_TICK_MS);
 }
 
@@ -760,7 +800,7 @@ async function init() {
     startFastingBlock,
     stopFastingBlock,
     switchFastingBlock,
-    updateFastingDraft,
+    setFastingCycle,
     updateFastingSetting,
     enableFastingNotifications,
     sendTestFastingNotification,
@@ -792,14 +832,19 @@ async function init() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       state.notifyPermission = typeof Notification === "undefined" ? "unsupported" : Notification.permission;
-      maybeSendFastingNotification();
-      tickFastingClock(state);
+      maybeAdvanceFastingCycle()
+        .then(() => {
+          tickFastingClock(state);
+          return maybeSendFastingNotification();
+        })
+        .catch(() => {});
     }
   });
 
   await seedDefaultsIfNeeded(defaultSeedData());
   await finalizeActiveSessions();
   await loadData();
+  await maybeAdvanceFastingCycle();
   await syncFastingNotifySnapshot();
   startFastingClocks();
 
