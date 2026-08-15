@@ -333,6 +333,61 @@ export function pendingNotifyEvents(block, preferences, now = Date.now()) {
   return events;
 }
 
+export function resolveFastingPreviewBlock({
+  blocks = [],
+  startedAtDraft = "",
+  preferences,
+  now = Date.now()
+} = {}) {
+  const current = activeBlock(blocks);
+  if (current) return { block: current, idle: false };
+  if (startedAtDraft) {
+    return {
+      block: {
+        kind: "fasting",
+        hours: hoursForKind(preferences, "fasting"),
+        startedAt: parseDatetimeLocalValue(startedAtDraft, new Date(now).toISOString())
+      },
+      idle: false
+    };
+  }
+  return {
+    block: {
+      kind: "fasting",
+      hours: hoursForKind(preferences, "fasting"),
+      startedAt: new Date(now).toISOString()
+    },
+    idle: true
+  };
+}
+
+export function previewNotifyEvent(block, preferences, now = Date.now(), { idle = false } = {}) {
+  if (idle || !block?.startedAt) return "Starting";
+  if (isAlmostDone(block, now, preferences)) return "Almost done";
+  return "Reminder";
+}
+
+export function buildPreviewNotificationPayload({
+  preferences,
+  blocks = [],
+  startedAtDraft = "",
+  block,
+  idle,
+  weightLabel,
+  now = Date.now()
+} = {}) {
+  const resolved = block
+    ? { block, idle: Boolean(idle) }
+    : resolveFastingPreviewBlock({ blocks, startedAtDraft, preferences, now });
+  return buildNotificationPayload({
+    preferences,
+    block: resolved.block,
+    weightLabel,
+    now,
+    event: previewNotifyEvent(resolved.block, preferences, now, { idle: resolved.idle })
+  });
+}
+
 export function buildNotificationPayload({
   preferences,
   block,

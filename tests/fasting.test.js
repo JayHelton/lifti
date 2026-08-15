@@ -11,6 +11,9 @@ import {
   buildNotificationPayload,
   buildNotifyContext,
   buildNotifySnapshot,
+  buildPreviewNotificationPayload,
+  previewNotifyEvent,
+  resolveFastingPreviewBlock,
   closeBlock,
   createBlock,
   formatElapsed,
@@ -257,6 +260,60 @@ test("interval reminders are due on 5-minute steps from start or last ping", () 
   assert.equal(isReminderDue("", 5, "2026-08-15T10:05:00.000Z", start), true);
   assert.equal(isReminderDue("2026-08-15T10:05:00.000Z", 5, "2026-08-15T10:09:00.000Z", start), false);
   assert.equal(isReminderDue("2026-08-15T10:05:00.000Z", 5, "2026-08-15T10:10:00.000Z", start), true);
+});
+
+test("preview payload uses the same template and event the sample would show", () => {
+  const preferences = {
+    notifyMessage: "{event}: {status} · {remaining} left · next {next}. Weight {weight}.",
+    fastingHours: 12,
+    eatingHours: 8,
+    notifyLeadMinutes: 10
+  };
+  const running = createBlock({
+    id: "fast-1",
+    kind: "fasting",
+    hours: 12,
+    startedAt: "2026-08-15T10:00:00.000Z"
+  });
+  const now = "2026-08-15T12:00:00.000Z";
+  assert.equal(previewNotifyEvent(running, preferences, now), "Reminder");
+  assert.equal(
+    buildPreviewNotificationPayload({
+      preferences,
+      block: running,
+      weightLabel: "192.4 lb",
+      now
+    }).body,
+    "Reminder: Fasting · 10h 00m left · next Eating. Weight 192.4 lb."
+  );
+
+  const ending = buildPreviewNotificationPayload({
+    preferences,
+    block: running,
+    weightLabel: "192.4 lb",
+    now: "2026-08-15T21:50:00.000Z"
+  });
+  assert.equal(ending.body, "Almost done: Fasting · 10m 00s left · next Eating. Weight 192.4 lb.");
+
+  const idle = resolveFastingPreviewBlock({
+    blocks: [],
+    preferences,
+    now: "2026-08-15T10:00:00.000Z"
+  });
+  assert.equal(idle.idle, true);
+  assert.equal(
+    previewNotifyEvent(idle.block, preferences, "2026-08-15T10:00:00.000Z", { idle: true }),
+    "Starting"
+  );
+
+  const drafted = resolveFastingPreviewBlock({
+    blocks: [],
+    startedAtDraft: "2026-08-15T08:00",
+    preferences,
+    now: "2026-08-15T12:00:00.000Z"
+  });
+  assert.equal(drafted.idle, false);
+  assert.equal(drafted.block.startedAt, parseDatetimeLocalValue("2026-08-15T08:00"));
 });
 
 test("notification payload uses the configured message and latest weight", () => {

@@ -25,7 +25,7 @@ import {
 } from "./completions.js";
 import { buildActiveProgramExport, validateProgramData } from "./program-io.js";
 import { DEFAULT_SETTINGS, defaultSeedData } from "./programs.js";
-import { initUI, render, tickFastingClock } from "./ui.js";
+import { fastingPreviewPayload, initUI, render, tickFastingClock } from "./ui.js";
 import {
   activeBlock,
   applyStartedAt,
@@ -652,6 +652,7 @@ async function updateFastingSetting(field, value) {
   }
   if (field === "notifyMessage") {
     await persistFastingPreferences({ notifyMessage: value }, { renderAfter: false });
+    tickFastingClock(state);
     return;
   }
   if (field === "notifyEnabled") {
@@ -730,18 +731,10 @@ async function sendTestFastingNotification() {
     renderState();
     return;
   }
-  const current = activeBlock(state.fastingBlocks);
-  const payload = buildNotificationPayload({
-    preferences: state.fasting,
-    block: current || createBlock({
-      kind: "fasting",
-      hours: hoursForKind(state.fasting, "fasting"),
-      startedAt: new Date().toISOString(),
-      preferences: state.fasting
-    }),
-    weightLabel: currentWeightLabel(),
-    event: current ? "Almost done" : "Starting"
-  });
+  tickFastingClock(state);
+  const payload = fastingPreviewPayload(state);
+  const previewEl = document.getElementById("fasting-message-preview");
+  if (previewEl?.textContent.trim()) payload.body = previewEl.textContent;
   await showFastingNotification(payload, { test: true });
   setToast("Test ping sent");
   renderState();

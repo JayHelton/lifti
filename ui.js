@@ -11,7 +11,7 @@ import {
   NOTIFY_TOKENS,
   activeBlock,
   blockDurationSeconds,
-  buildNotificationPayload,
+  buildPreviewNotificationPayload,
   elapsedMs,
   formatElapsed,
   formatElapsedClock,
@@ -620,17 +620,7 @@ export function renderFastingScreen(state) {
     : previewStart
       ? remainingMs(previewStart, Date.now(), prefs)
       : 0;
-  const previewBlock = current || {
-    kind: "fasting",
-    hours: fastingHours,
-    startedAt: new Date().toISOString()
-  };
-  const preview = buildNotificationPayload({
-    preferences: prefs,
-    block: previewBlock,
-    weightLabel,
-    event: current ? "Almost done" : "Starting"
-  }).body;
+  const preview = fastingPreviewPayload(state).body;
   const permission = state.notifyPermission || "default";
   const lead = Number(prefs.notifyLeadMinutes) || MIN_NOTIFY_LEAD_MINUTES;
   const interval = Number(prefs.notifyIntervalMinutes) || MIN_NOTIFY_INTERVAL_MINUTES;
@@ -778,6 +768,14 @@ function notifyPermissionLabel(permission) {
   return "Not asked";
 }
 
+function liveFastingPreferences(state = {}) {
+  const prefs = { ...(state.fasting || {}) };
+  const textarea = root?.querySelector?.("textarea[name=\"notifyMessage\"]")
+    || document.querySelector("textarea[name=\"notifyMessage\"]");
+  if (textarea) prefs.notifyMessage = textarea.value;
+  return prefs;
+}
+
 function previewBlockFromDraft(state, prefs) {
   const current = activeBlock(state.fastingBlocks);
   if (current) return current;
@@ -787,6 +785,18 @@ function previewBlockFromDraft(state, prefs) {
     hours: hoursForKind(prefs, "fasting"),
     startedAt: parseDatetimeLocalValue(state.fastingStartedAtDraft)
   };
+}
+
+export function fastingPreviewPayload(state = {}, now = Date.now()) {
+  const prefs = liveFastingPreferences(state);
+  const unit = state.settings?.unit || "lb";
+  return buildPreviewNotificationPayload({
+    preferences: prefs,
+    blocks: state.fastingBlocks,
+    startedAtDraft: state.fastingStartedAtDraft,
+    weightLabel: formatWeightLabel(latestRegisteredWeight(state.bodyweight || []), unit),
+    now
+  });
 }
 
 export function tickFastingClock(state = {}) {
@@ -807,21 +817,7 @@ export function tickFastingClock(state = {}) {
 
   const previewEl = document.getElementById("fasting-message-preview");
   if (!previewEl) return;
-  const weightLabel = formatWeightLabel(
-    latestRegisteredWeight(state.bodyweight || []),
-    state.settings?.unit || "lb"
-  );
-  const previewBlock = current || {
-    kind: "fasting",
-    hours: hoursForKind(prefs, "fasting"),
-    startedAt: new Date().toISOString()
-  };
-  previewEl.textContent = buildNotificationPayload({
-    preferences: prefs,
-    block: previewBlock,
-    weightLabel,
-    event: current ? "Almost done" : "Starting"
-  }).body;
+  previewEl.textContent = fastingPreviewPayload(state).body;
 }
 
 function renderBodyweightRow(item) {
