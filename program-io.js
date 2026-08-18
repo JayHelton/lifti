@@ -29,6 +29,19 @@ function normalizeTemplateDay(day, index) {
   };
 }
 
+// The templates store indexes `day` as unique, so duplicates abort the write.
+// Reject them here to give a readable reason instead of an IndexedDB error.
+function assertUniqueDays(days) {
+  const seen = new Set();
+  for (const day of days) {
+    if (seen.has(day.day)) {
+      throw new Error(`Program has more than one day numbered ${day.day}. Day numbers must be unique.`);
+    }
+    seen.add(day.day);
+  }
+  return days;
+}
+
 export function isFullBackup(data) {
   return isObject(data) && isObject(data.stores);
 }
@@ -43,7 +56,7 @@ export function validateProgramData(data) {
       name: "Imported Program",
       description: "",
       program: "Imported Program",
-      days: data.map(normalizeTemplateDay)
+      days: assertUniqueDays(data.map(normalizeTemplateDay))
     };
   }
 
@@ -69,7 +82,7 @@ export function validateProgramData(data) {
     name: String(data.name || data.program || "Imported Program"),
     description: String(data.description || ""),
     program: String(data.program || data.name || "Imported Program"),
-    days: days.map(normalizeTemplateDay),
+    days: assertUniqueDays(days.map(normalizeTemplateDay)),
     settings: isObject(data.settings) ? data.settings : undefined
   };
 }

@@ -929,6 +929,12 @@ function plotLine(ctx, [x0, y0], [x1, y1], thickness) {
   }
 }
 
+function storagePersistenceLabel(status) {
+  if (status === "persisted") return "Permanent";
+  if (status === "best-effort") return "Can be cleared";
+  return "Unknown";
+}
+
 export function renderSettingsScreen(state) {
   const settings = state.settings || {};
   const templates = Array.isArray(state.templates) ? state.templates : [];
@@ -966,6 +972,11 @@ export function renderSettingsScreen(state) {
     <section class="settings-section">
       <h3 class="settings-heading">Data</h3>
       <div class="panel">
+        <div class="settings-row">
+          <span class="settings-label">Storage</span>
+          <span class="settings-value">${escapeHtml(storagePersistenceLabel(state.storagePersistence))}</span>
+        </div>
+        ${state.storagePersistence === "best-effort" ? `<p class="settings-description">The browser may clear Lifti&rsquo;s data to reclaim space. Installing Lifti to your home screen usually makes storage permanent &mdash; export a backup in the meantime.</p>` : ""}
         <div class="button-row">
           <button class="btn" type="button" data-action="export-backup">Export all</button>
           <button class="btn" type="button" data-action="import-backup-trigger">Import backup</button>

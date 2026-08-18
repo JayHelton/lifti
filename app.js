@@ -7,6 +7,8 @@ import {
   importAllData,
   put,
   remove,
+  replaceStore,
+  requestPersistentStorage,
   seedDefaultsIfNeeded,
   setSetting,
   STORES
@@ -89,6 +91,7 @@ const state = {
   importError: "",
   exportMessage: "",
   persistenceError: "",
+  storagePersistence: "unknown",
   loading: true,
   canInstall: false
 };
@@ -415,8 +418,9 @@ async function deleteBodyweight(id) {
 }
 
 async function replaceTemplates(templates, meta = {}) {
-  await clearStore("templates");
-  await bulkPut("templates", templates);
+  // One transaction: a rejected write rolls back to the previous program
+  // instead of leaving the store empty.
+  await replaceStore("templates", templates);
   const nextSettings = {
     ...clone(state.settings),
     programImportedAt: new Date().toISOString()
@@ -987,6 +991,7 @@ async function init() {
   window.addEventListener("pagehide", armBackgroundPings);
   window.addEventListener("freeze", armBackgroundPings);
 
+  state.storagePersistence = await requestPersistentStorage();
   await seedDefaultsIfNeeded(defaultSeedData());
   await finalizeActiveSessions();
   await loadData();

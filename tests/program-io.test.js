@@ -42,3 +42,17 @@ test("buildActiveProgramExport round-trips days", () => {
   const program = validateProgramData(exported);
   assert.equal(program.days[0].exercises[0].name, "Bench Press");
 });
+
+test("validateProgramData rejects duplicate day numbers", () => {
+  const day = (id) => ({
+    id,
+    day: 1,
+    name: id,
+    exercises: [{ name: "Squat", sets: [{ targetWeight: 135, targetReps: 5 }] }]
+  });
+  assert.throws(
+    () => validateProgramData({ program: "Dupe", days: [day("a"), day("b")] }),
+    /more than one day numbered 1/i
+  );
+  assert.throws(() => validateProgramData([day("a"), day("b")]), /more than one day numbered 1/i);
+});

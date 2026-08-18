@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v24";
+const CACHE_VERSION = "v26";
 const CACHE_NAME = `lifti-${CACHE_VERSION}`;
 const FASTING_NOTIFY_TAG = "lifti-fasting-status";
 const FASTING_SCHEDULED_TAG = "lifti-fasting-scheduled";
@@ -83,16 +83,41 @@ self.addEventListener("notificationclose", (event) => {
   }
 });
 
-function openLiftiDB() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open("liftiDB");
+const DB_NAME = "liftiDB";
+const DB_VERSION = 3;
+
+// A bare indexedDB.open() CREATES the database at version 1 with no object
+// stores when it is missing. The worker wakes for fasting pings while the app is
+// closed, so that stub would be what the app finds on next launch: it upgrades
+// the empty stub, sees no data, and re-seeds the default program over the user's
+// own. The worker must therefore never create or upgrade the database — it only
+// attaches to one the app already built.
+async function openLiftiDB() {
+  if (typeof indexedDB.databases === "function") {
+    const databases = await indexedDB.databases().catch(() => null);
+    if (Array.isArray(databases) && !databases.some((entry) => entry?.name === DB_NAME)) {
+      return null;
+    }
+  }
+  return new Promise((resolve) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      // Either the database is missing or the app has not upgraded it yet.
+      // Aborting the versionchange transaction discards a database created by
+      // this request, so the worker leaves no stub behind.
+      request.transaction?.abort();
+    };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onblocked = () => resolve(null);
+    // Never reject: these run inside background events with no UI to report to,
+    // and there is nothing worth doing beyond skipping the notification.
+    request.onerror = () => resolve(null);
   });
 }
 
 async function getSetting(key) {
   const db = await openLiftiDB();
+  if (!db) return null;
   try {
     if (!db.objectStoreNames.contains("settings")) return null;
     return await new Promise((resolve, reject) => {
@@ -108,12 +133,15 @@ async function getSetting(key) {
 
 async function putSetting(key, value) {
   const db = await openLiftiDB();
+  if (!db) return;
   try {
+    if (!db.objectStoreNames.contains("settings")) return;
     await new Promise((resolve, reject) => {
       const tx = db.transaction("settings", "readwrite");
       tx.objectStore("settings").put({ key, value });
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
     });
   } finally {
     db.close();
