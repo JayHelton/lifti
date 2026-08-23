@@ -52,7 +52,7 @@ full; the essentials:
   offline.
 - Icons are pixel sprites defined as 16x16 span lists in `ui.js`. Render them at
   exact multiples of 16px, otherwise the pixels resample and blur.
-- The mascot and app icons are generated: edit the sprite in
+- The mascot and app icons are generated: edit the `SPRITE` ASCII art in
   `scripts/generate_icons.py` and re-run `python3 scripts/generate_icons.py`
   (needs `pillow`). Never hand-edit `icons/mascot.svg`, `favicon.svg` or the
   PNGs.

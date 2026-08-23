@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v26";
+const CACHE_VERSION = "v27";
 const CACHE_NAME = `lifti-${CACHE_VERSION}`;
 const FASTING_NOTIFY_TAG = "lifti-fasting-status";
 const FASTING_SCHEDULED_TAG = "lifti-fasting-scheduled";

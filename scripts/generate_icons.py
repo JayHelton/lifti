@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Generate the Lifti pixel-art mascot, favicon and PWA icons.
 
-The mascot is a buff dog drawn on a 32x32 pixel grid. Shapes are defined for
-the left half of the grid only and mirrored, so the sprite stays symmetric.
+The mascot is a pixel-art martial artist mid kick, drawn on a 32x32 grid. The
+sprite is written out as ASCII art in `SPRITE` below, one character per pixel,
+with the characters mapped to colours by `PALETTE`. Edit the art, not the SVG.
 A final pass traces a one pixel outline around every filled area, which is what
-gives the sprite its Game Boy sprite look.
+gives the sprite its Game Boy sprite look, so keep the art inside rows and
+columns 1..30 and leave the border free.
 
 Outputs:
   icons/mascot.svg              transparent sprite used in the app UI
@@ -25,13 +27,16 @@ ICONS = os.path.join(ROOT, "icons")
 GRID = 32
 
 OUTLINE = "#20140d"
-FUR = "#cf9052"
-FUR_DARK = "#9c6134"
-FUR_LIGHT = "#eab777"
-CREAM = "#f7e4c4"
+SKIN = "#f6c9a0"
+SKIN_SHADOW = "#c98a5f"
+HAIR = "#6b3f22"
+HAIR_LIGHT = "#93602f"
+BLUE = "#3f74d8"
+BLUE_DARK = "#2a4c9e"
+BLUE_LIGHT = "#79a6f2"
+CLOTH_WHITE = "#f2f2f2"
+CLOTH_SHADOW = "#b3bac7"
 EYE = "#171018"
-GLINT = "#ffffff"
-MOUTH = "#7a3b3b"
 
 # App background palette (kept in sync with style.css).
 BG_DEEP = "#1e2027"
@@ -39,111 +44,72 @@ BG_PURPLE = "#5b3fa5"
 BG_PURPLE_LIGHT = "#8c6ad4"
 GOLD = "#ffd23f"
 
-# Left-half spans, written as (y, x_start, x_end) with x_end inclusive.
-HEAD = [
-    (3, 12, 15),
-    (4, 11, 15),
-    (5, 10, 15),
-    (6, 10, 15),
-    (7, 10, 15),
-    (8, 10, 15),
-    (9, 10, 15),
-    (10, 10, 15),
-    (11, 10, 15),
-    (12, 10, 15),
-    (13, 10, 15),
-    (14, 11, 15),
-    (15, 12, 15),
+PALETTE = {
+    ".": None,
+    "k": OUTLINE,
+    "s": SKIN,
+    "d": SKIN_SHADOW,
+    "h": HAIR,
+    "H": HAIR_LIGHT,
+    "b": BLUE,
+    "B": BLUE_DARK,
+    "l": BLUE_LIGHT,
+    "g": GOLD,
+    "w": CLOTH_WHITE,
+    "W": CLOTH_SHADOW,
+    "e": EYE,
+}
+
+# 32x32. Facing right, planted on the left leg, right leg swung up in a kick.
+SPRITE = [
+    "................................",
+    ".......w.........w..............",
+    ".......HHH......HHH.............",
+    "......HHhh......HHhh............",
+    "......hhhh.hhhh.hhhh............",
+    ".........hhhhhhhh...............",
+    ".........hssssssh...............",
+    ".........hsessesh...............",
+    ".........hssssssh...............",
+    "..........ssssss..ss............",
+    "..........dssssd..ww............",
+    "............ss....ss............",
+    "..........gggggggsss......www...",
+    "........ssBbbbblbss....wwwwww...",
+    ".......sssBbbbblb...ssswwwwww...",
+    "......sss.BbbbblbsssssswwwWWW...",
+    ".....sss..BbbbblbssssssWWW......",
+    "....www...gggggggssssss.........",
+    "....sss..bbbbbbbbsss............",
+    "........bbbbbbbbb...............",
+    "........ggggggggg...............",
+    "...........ssss.................",
+    "...........ssss.................",
+    "..........ssss..................",
+    "..........ssss..................",
+    "..........wwwww.................",
+    "..........wwwww.................",
+    ".........wwwwww.................",
+    ".........WWWWWW.................",
+    "................................",
+    "................................",
+    "................................",
 ]
 
-EARS = [
-    (5, 9, 10),
-    (6, 8, 10),
-    (7, 8, 10),
-    (8, 8, 10),
-    (9, 8, 10),
-    (10, 8, 10),
-    (11, 8, 10),
-    (12, 9, 10),
-]
 
-MUZZLE = [
-    (10, 13, 15),
-    (11, 12, 15),
-    (12, 12, 15),
-    (13, 12, 15),
-    (14, 13, 15),
-]
-
-TORSO = [
-    (16, 10, 15),
-    (17, 9, 15),
-    (18, 9, 15),
-    (19, 10, 15),
-    (20, 10, 15),
-    (21, 11, 15),
-    (22, 11, 15),
-    (23, 11, 15),
-    (24, 12, 15),
-    (25, 12, 15),
-]
-
-ARM = [
-    # fist
-    (4, 2, 6),
-    (5, 1, 6),
-    (6, 1, 6),
-    (7, 2, 6),
-    # forearm
-    (8, 2, 6),
-    (9, 2, 6),
-    (10, 2, 6),
-    (11, 2, 6),
-    (12, 2, 6),
-    # bicep / upper arm sweeping down to the shoulder
-    (13, 3, 7),
-    (14, 3, 8),
-    (15, 3, 9),
-    (16, 4, 10),
-    (17, 5, 10),
-    (18, 6, 9),
-]
-
-LEGS = [
-    (26, 11, 14),
-    (27, 11, 14),
-    (28, 11, 14),
-    (29, 11, 14),
-    (30, 10, 14),
-]
-
-CHEST_PATCH = [
-    (17, 13, 15),
-    (18, 13, 15),
-    (19, 14, 15),
-    (20, 14, 15),
-]
-
-BICEP_HIGHLIGHT = [(13, 4, 6), (14, 4, 6)]
-BROW = [(6, 11, 13)]
-EYES = [(7, 11, 12), (8, 11, 12)]
-GLINTS = [(7, 11, 11)]
-NOSE = [(10, 14, 15), (11, 14, 15)]
-MOUTH_LINE = [(12, 15, 15), (13, 13, 14)]
-FUR_SHADING = [(25, 12, 15), (30, 10, 14), (18, 6, 9)]
-ABS = [(21, 15, 15), (22, 15, 15), (23, 15, 15), (24, 15, 15), (22, 13, 14)]
-
-
-def blank():
-    return [[None] * GRID for _ in range(GRID)]
-
-
-def paint(pixels, spans, color, mirror=True):
-    for y, x0, x1 in spans:
-        for x in range(x0, x1 + 1):
-            pixels[y][x] = color
-            if mirror:
-                pixels[y][GRID - 1 - x] = color
+def sprite_pixels():
+    if len(SPRITE) != GRID:
+        raise ValueError(f"sprite has {len(SPRITE)} rows, expected {GRID}")
+    pixels = [[None] * GRID for _ in range(GRID)]
+    for y, row in enumerate(SPRITE):
+        if len(row) != GRID:
+            raise ValueError(f"sprite row {y} is {len(row)} wide, expected {GRID}")
+        for x, char in enumerate(row):
+            if char not in PALETTE:
+                raise ValueError(f"unknown sprite character {char!r} at row {y}, column {x}")
+            pixels[y][x] = PALETTE[char]
+    trace_outline(pixels, OUTLINE)
+    return pixels
 
 
 def trace_outline(pixels, color):
@@ -157,27 +123,6 @@ def trace_outline(pixels, color):
                 edges.add((ny, nx))
     for y, x in edges:
         pixels[y][x] = color
-
-
-def mascot_pixels():
-    pixels = blank()
-    paint(pixels, ARM, FUR)
-    paint(pixels, LEGS, FUR)
-    paint(pixels, TORSO, FUR)
-    paint(pixels, EARS, FUR_DARK)
-    paint(pixels, HEAD, FUR)
-    paint(pixels, FUR_SHADING, FUR_DARK)
-    paint(pixels, BICEP_HIGHLIGHT, FUR_LIGHT)
-    paint(pixels, MUZZLE, CREAM)
-    paint(pixels, CHEST_PATCH, CREAM)
-    paint(pixels, ABS, FUR_DARK)
-    paint(pixels, BROW, FUR_DARK)
-    paint(pixels, EYES, EYE)
-    paint(pixels, NOSE, EYE)
-    paint(pixels, MOUTH_LINE, MOUTH)
-    trace_outline(pixels, OUTLINE)
-    paint(pixels, GLINTS, GLINT)
-    return pixels
 
 
 def runs(pixels):
@@ -247,7 +192,7 @@ def icon_png(pixels, size, *, safe_scale=1.0):
     panel = 6 * unit
     fill(canvas, panel, panel, size - panel, size - panel, BG_DEEP)
 
-    sprite = trim(sprite_image(pixels, max(1, int(size * 0.62 * safe_scale) // GRID)))
+    sprite = trim(sprite_image(pixels, max(1, int(size * 0.72 * safe_scale) // GRID)))
     canvas.alpha_composite(sprite, ((size - sprite.width) // 2, (size - sprite.height) // 2))
     return canvas
 
@@ -264,7 +209,7 @@ def trim(image):
 
 def main():
     os.makedirs(ICONS, exist_ok=True)
-    pixels = mascot_pixels()
+    pixels = sprite_pixels()
 
     write(os.path.join(ICONS, "mascot.svg"), sprite_svg(pixels, title="Lifti mascot"))
     write(
@@ -275,7 +220,7 @@ def main():
     for name, size, safe_scale in (
         ("icon-192.png", 192, 1.0),
         ("icon-512.png", 512, 1.0),
-        ("icon-maskable-512.png", 512, 0.72),
+        ("icon-maskable-512.png", 512, 0.85),
     ):
         icon_png(pixels, size, safe_scale=safe_scale).save(os.path.join(ICONS, name))
         print(f"wrote icons/{name} ({size}x{size})")

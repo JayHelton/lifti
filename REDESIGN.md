@@ -36,12 +36,14 @@ Roughly 60 / 30 / 10, defined as custom properties at the top of `style.css`:
 
 ### Mascot
 
-The mascot and app icon are a buff dog, drawn on a 32x32 grid by
-`scripts/generate_icons.py`. Shapes are defined for the left half and mirrored,
-then a pass traces a one pixel outline around every filled area. The script
-writes `icons/mascot.svg` (used in the header, empty states and the cleared-day
-panel), `favicon.svg` and the three PWA icons. Re-run it after editing the
-sprite: `python3 scripts/generate_icons.py`.
+The mascot and app icon are a pixel-art martial artist mid kick, drawn on a
+32x32 grid by `scripts/generate_icons.py`. The sprite lives in that file as
+ASCII art, one character per pixel, mapped to colours by `PALETTE`; a pass then
+traces a one pixel outline around every filled area. Keep the art inside rows
+and columns 1..30 so the outline has room. The script writes `icons/mascot.svg`
+(used in the header, empty states and the cleared-day panel), `favicon.svg` and
+the three PWA icons. Re-run it after editing the sprite:
+`python3 scripts/generate_icons.py`.
 
 ### Layout
 
